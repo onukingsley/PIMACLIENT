@@ -114,6 +114,11 @@ import PatientManagement from "./pages/admin/PatientManagement.jsx";
 import PatientEdit from "./pages/patient/PatientEdit.jsx";
 import AdminDrugStock from "./pages/admin/AdminDrugStock.jsx";
 import AdminLabStock from "./pages/admin/AdminLabStock.jsx";
+import AdminPayment from "./pages/admin/AdminPayment.jsx";
+import AdminRate from "./pages/admin/AdminRates.jsx";
+import AdminRates from "./pages/admin/AdminRates.jsx";
+import AdminDrugSales from "./pages/admin/AdminDrugSales.jsx";
+import AdminLabTest from "./pages/admin/AdminLabTest.jsx";
 
 function RoleRedirect() {
   const { isAuthenticated, user } = userStore();
@@ -127,8 +132,8 @@ function App() {
   const {setReport} = UnitReportStore()
   const {setUsers,setPatient,setStaff,setDailyPatient,setTotalPatient,setnoOfStaff,setApprovedAndPendingStockRequest,setTotalPaidAndUnpaidConsultation,setTotalPaidAndUnpaidDrugSale,setTotalPaidAndUnpaidLabTest,setPendingAndApprovedDrugStock,setApprovedAndPendingLabStockRequest,setApprovedAndPendingLabStock, setPatients,setLabScientists,setClerks,setAccountants,setDoctors,setNurses,setPharmasists} = adminUserManagement()
   const {setAwaitingConsultation,setConsultations, setDailyConsultation, setPendingConsultation, setDiagnosisReport, setDoctorsDiagnosis,setInwardDiagnosis,setOutPatientDiagnosis,setTotalDailyConsultation,setTotalPendingConsultation} = diagnosisStore()
-  const {setPayment,setCreditPayment,setDebitPayment,setRate,setTotalRevenue,setTotalExpenses,setTotalSalary,setTotalConsultation,setTotalDrugSale,setTotalLabTest,setDeptChart,setPnlChart, setLabPnlChart,setDrugPnlChart,setTotalDrugExpenses,setTotalLabExpenses,setNetProfit,setGrossMargin,setExpensesChart,setTotalEnrollment,setPendingPayment} = paymentStore()
-  const {setDrugs,setAllDrugSale,setDrugSale,setMyDrugRestockRequest,setPendingDrugRestockRequest,setDrugRestockRequest,setPendingDrugs,setLowStock,setOutOfStock} = drugStore()
+  const {setPayment,setCreditPayment,setDebitPayment,setRate,setTotalRevenue,setTotalExpenses,setTotalSalary,setTotalConsultation,setTotalDrugSale,setTotalLabTest,setDeptChart,setPnlChart, setLabPnlChart,setDrugPnlChart,setTotalDrugExpenses,setTotalLabExpenses,setNetProfit,setGrossMargin,setExpensesChart,setTotalEnrollment,setPendingPayment, setConsultationRate,setEnrollmentRate,setLabTestRate,setDrugQuantitySoldChart,setDrugRemainingChart,setDrugRevenueChart,setDrugSalesChart,setLabTestCount,setLabTestRevenue} = paymentStore()
+  const {setDrugs,setAllDrugSale,setDailyDrugSale,setDrugSale,setMyDrugRestockRequest,setPendingDrugRestockRequest,setDrugRestockRequest,setPendingDrugs,setLowStock,setOutOfStock} = drugStore()
   const {setLeaveApplication,setsalaryallowance,setPendingLeaveApplication,setApprovedLeaveApplication,setDeniedLeaveApplication} = salaryLeaveStore()
 
   useEffect(()=>{
@@ -145,7 +150,8 @@ function App() {
                         setReport(data.data.unitReport)
                         setPendingConsultation(data.data.dailyPendingConsultation)
                         setConsultations(data.data.doctor.consultation)
-                        setDiagnosisReport(data.data.doctor.user.diagnosisReport)
+                        setDiagnosisReport(data.data.doctor.user.diagnosis_report)
+                        console.log(data.data.doctor.user.diagnosis_report)
                         setLeaveApplication(data.data.doctor.user.leaveApplication)
                         setsalaryallowance(data.data.doctor.user.salaryAllowances)
                         setInwardDiagnosis(data.data.inwardPatient)
@@ -226,6 +232,7 @@ function App() {
                       setLowStock(Object.values(data.data.lowStock))
                       setOutOfStock(Object.values(data.data.outOfStock))
                       setDrugSale(data.data.pharmasist.sales)
+                      setDailyDrugSale(data.data.dailyDrugSales)
                       setAllDrugSale(data.data.allDrugSale)
                       setLeaveApplication(data.data.pharmasist.user.leaveApplication)
                       setsalaryallowance(data.data.pharmasist.user.salaryAllowances)
@@ -235,6 +242,7 @@ function App() {
                       setMyDrugRestockRequest(data.data.myDrugRequest)
                       setTotalRevenue(data.data.totalRevenue)
                       setPendingDrugs(Object.values(data.data.pendingRequest))
+                      console.log(Object.values(data.data.pendingRequest))
                   })
 
                   .catch(e=>console.log(e))
@@ -284,14 +292,12 @@ function App() {
                       setDailyConsultation(data.data.dailyConsultation)
                       setTotalDailyConsultation(data.data.noOfDailyConsultation)
                       setTotalPendingConsultation(data.data.noOfPendingConsultation)
-                      console.log(data.data.pendingConsultation)
                       setInwardDiagnosis(Object.values(data.data.inwardPatient))
                       setOutPatientDiagnosis(Object.values(data.data.outPatient))
                       setDailyPatient(data.data.dailyPatient)
                       setPatient(data.data.allPatient)
                       setTotalPatient(data.data.totalPatient)
                       setRate(data.data.rates)
-                      console.log(data.data.rates)
                       setClerk(data.data.clerk)
                   })
 
@@ -335,8 +341,8 @@ function App() {
                       setApprovedLeaveApplication(data.data.ApprovedLeaveApplication)
 
                       setPayment(data.data.payments)
-                      setCreditPayment(data.data.revenue)
-                      setDebitPayment(data.data.expenses)
+                      setCreditPayment(Object.values(data.data.revenue))
+                      setDebitPayment(Object.values(data.data.expenses))
                       setTotalRevenue(data.data.totalRevenue)
                       setTotalExpenses(data.data.totalExpenses)
 
@@ -362,6 +368,20 @@ function App() {
                       setTotalEnrollment(data.data.totalEnrollment)
                       setPendingPayment(data.data.pendingPayment)
                       setPayment(data.data.payments)
+                      setLabTestRate(Object.values(data.data.labRates))
+                      console.log(Object.values(data.data.labRates))
+                      setConsultationRate(Object.values(data.data.consultationRates))
+                      setEnrollmentRate(Object.values(data.data.enrollmentRates))
+
+                      setDrugRevenueChart(Object.values(data.data.drugRevenueChart))
+                      setDrugSalesChart(Object.values(data.data.drugSalesChart))
+                      setDrugQuantitySoldChart(Object.values(data.data.drugQuantitySoldChart))
+                      setDrugRemainingChart(Object.values(data.data.drugRemainingChart))
+
+                      setLabTestCount(Object.values(data.data.labTestCount))
+                      setLabTestRevenue(Object.values(data.data.labTestRevenue))
+
+
 
 
 
@@ -505,7 +525,11 @@ function App() {
             <Route path="/admin/editStaff" element={<StaffEdit />} />
             <Route path="/admin/editPatient" element={<PatientEdit />} />
             <Route path="/admin/drugs" element={<AdminDrugStock />} />
+            <Route path="/admin/drugSale" element={<AdminDrugSales />} />
+            <Route path="/admin/labTest" element={<AdminLabTest />} />
+            <Route path="/admin/payment" element={<AdminPayment />} />
             <Route path="/admin/labStock" element={<AdminLabStock />} />
+            <Route path="/admin/rates" element={<AdminRates/>} />
             <Route path="/admin/staffEnrollment" element={<StaffRegistration />} />
             <Route path="/admin/pnl" element={<AdminPnl />} />
             <Route path="/admin/departments" element={<AdminDashboard />} />

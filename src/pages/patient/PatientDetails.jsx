@@ -323,9 +323,14 @@ const PatientDetailsPage = () => {
                                         variant="outline"
                                         size="sm"
                                         className="h-8 px-3 text-xs hover:bg-primary hover:text-primary-foreground transition-colors"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            navigate(`/doctor/diagnosisDetail/${diagnosis.id}`)
+                                        onClick={() => {
+                                            console.log(user.user_role)
+                                            if (user?.user_role === 'nurse'){
+                                                navigate(`/nurse/diagnosisDetail/${diagnosis.id}`)
+                                            }else {
+                                                navigate(`/doctor/diagnosisDetail/${diagnosis.id}`)
+
+                                            }
                                         }}
                                     >
                                         View <ChevronRight className="w-3 h-3 ml-1" />

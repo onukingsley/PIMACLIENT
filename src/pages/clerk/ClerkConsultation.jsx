@@ -391,7 +391,7 @@ const ClerkConsultation  = () => {
                 title="Patient Consultation"
                 subtitle="View and manage patient diagnoses"
                 breadcrumb={[{ label: 'Dashboard', path: '/doctor' }, { label: 'Patient consultation' }]}
-                actions={<Button onClick={() => navigate('/doctor/diagnosis/new')}><Stethoscope className="w-4 h-4 mr-2" />New Diagnosis</Button>}
+                actions={<Button onClick={() => navigate('/clerk/patients')}><Stethoscope className="w-4 h-4 mr-2" />New Consultation</Button>}
             />
 
             {/*  <Card className="p-4">

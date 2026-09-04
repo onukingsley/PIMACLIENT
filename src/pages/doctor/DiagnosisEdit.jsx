@@ -38,7 +38,7 @@ import {
     CheckCircle,
     AlertCircle,
 } from 'lucide-react';
-import {drugStore, paymentStore, userStore} from "../../store/store.jsx";
+import {diagnosisStore, drugStore, paymentStore, userStore} from "../../store/store.jsx";
 import axiosClient from "../../service/axiosClient.js";
 import {Dialog, DialogContent, DialogTitle} from "@radix-ui/react-dialog";
 import {DialogHeader} from "../../components/ui/dialog.js";
@@ -51,6 +51,8 @@ const DiagnosisEdit = () => {
     const [searchParams] = useSearchParams();
 
     let totalprescribedlenght = 0;
+
+    const {updateDiagnosis} = diagnosisStore()
 
 
 
@@ -428,8 +430,7 @@ const DiagnosisEdit = () => {
             toast.error('Please fill in required fields');
             return;
         }*/
-        console.log('yeeeee')
-        console.log(selectedDiagnosis?.body_vitals)
+
 
         const diagnosisData = {
             password  : password,
@@ -456,8 +457,14 @@ const DiagnosisEdit = () => {
         axiosClient.post('/updateDiagnosis', diagnosisData)
             .then(({data})=>{
                 alert(data.message)
-               navigate(`/doctor/patientDetail/${selectedPatient.regID}`)
-            }).catch(e=>alert(e.message()))
+                console.log(data.data.data)
+                updateDiagnosis(data.fullDiagnosis)
+                navigate(`/doctor/patientDetail/${selectedPatient.regID}`)
+
+                if (data.message.toLowerCase().includes('success')){
+
+                }
+            }).catch(e=>console.log(e))
 
 
         /*  const diagnosis = {

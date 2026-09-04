@@ -18,7 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {adminUserManagement, paymentStore} from "../../store/store.jsx";
+import {adminUserManagement, diagnosisStore, paymentStore} from "../../store/store.jsx";
 import axiosClient from "../../service/axiosClient.js";
 
 const PatientRecords = () => {
@@ -26,6 +26,7 @@ const PatientRecords = () => {
   const {  searchPatients } = usePatients();
   const {patients} = adminUserManagement();
   const {rates} = paymentStore()
+  const {addConsultation} = diagnosisStore()
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [searchPatient, setSearchedPatient] = useState([]);
@@ -48,7 +49,8 @@ const PatientRecords = () => {
         })
             .then(({data})=>{
                 alert(data.message)
-            })
+                addConsultation(data.data)
+            }).catch(e=>console.log(e))
     }
     const handleGetDiagnosis = ()=>{
         setIsLoading(true)

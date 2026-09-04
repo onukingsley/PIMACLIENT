@@ -53,7 +53,7 @@ import axiosClient from '../../service/axiosClient.js';
 const AddLabStock = () => {
     const navigate = useNavigate();
     const { drugs,pendingDrugs } = drugStore();
-    const { labStock,labPendingStock } = labStore();
+    const { labStock,labPendingStock, addPendingLabStock } = labStore();
     const [requests, setRequests] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
@@ -168,6 +168,8 @@ const AddLabStock = () => {
             axiosClient.post('/addLabStockRequest', payload)
                 .then(({data})=>{
                     toast.success('Drug request submitted successfully');
+                    console.log(data.data)
+                    addPendingLabStock(data.data)
                     setShowAddDialog(false);
                     alert(data.message)
                     resetForm();
@@ -442,10 +444,10 @@ const AddLabStock = () => {
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <Plus className="w-5 h-5 text-primary" />
-                            New Drug Request
+                            New Lab Request
                         </DialogTitle>
                         <DialogDescription>
-                            Request additional stock for a drug
+                            Request additional Lab Equipment
                         </DialogDescription>
                     </DialogHeader>
 
@@ -476,16 +478,16 @@ const AddLabStock = () => {
                             </div>*/}
 
                             <div>
-                                <Label className="text-sm font-medium">Drug Name </Label>
+                                <Label className="text-sm font-medium">Lab Name </Label>
                                 <Input
 
                                     value={formData.name}
                                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                    placeholder="Enter Drug Name"
+                                    placeholder="Enter Lab Name"
                                     className="mt-1.5"
                                 />
                             </div>
-                            <div>
+                            {/*<div>
                                 <Label className="text-sm font-medium">Generic Name </Label>
                                 <Input
 
@@ -494,7 +496,7 @@ const AddLabStock = () => {
                                     placeholder="Enter Drug Name"
                                     className="mt-1.5"
                                 />
-                            </div>
+                            </div>*/}
 
                             <div>
                                 <Label className="text-sm font-medium">Quantity *</Label>

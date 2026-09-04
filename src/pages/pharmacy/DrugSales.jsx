@@ -15,7 +15,7 @@ const DrugSales = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [filter, setFilter] = useState('all');
 
-    const {drugSale,allDrugSale} = drugStore()
+    const {drugSale,allDrugSale,dailyDrugSale} = drugStore()
 
     const navigate = useNavigate()
 
@@ -24,7 +24,8 @@ const DrugSales = () => {
 
     let displayedDrugs = drugSale;
     if (filter === 'My Sales') displayedDrugs = drugSale;
-    else if (filter === 'Daily Sales') displayedDrugs = allDrugSale;
+    else if (filter === 'Daily Sales') displayedDrugs = dailyDrugSale;
+    else if (filter === 'All Sales') displayedDrugs = allDrugSale;
     /*else if (filter === 'pending') displayedDrugs = pendingDrugs;*/
 
     const filteredDrugs = searchQuery
@@ -44,22 +45,26 @@ const DrugSales = () => {
             <PageHeader title="My Dispensed Drugs" subtitle="Drugs dispensed by the pharmacist" breadcrumb={[{ label: 'Dashboard', path: '/pharmacy' }, { label: 'Drug Stock' }]} actions={<Button>Request Stock</Button>} />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Card className="p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition-all" onClick={() => setFilter('all')}>
+                <Card className="p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition-all" onClick={() => setFilter('My Sales')}>
                     <div className="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center"><Package className="w-6 h-6 text-blue-600" /></div>
                     <div><p className="text-2xl font-bold">{drugSale.length}</p><p className="text-sm text-muted-foreground">My Drugs Dispensed</p></div>
                 </Card>
-                <Card className="p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition-all" onClick={() => setFilter('all')}>
+                <Card className="p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition-all" onClick={() => setFilter('All Sales')}>
                     <div className="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center"><MedalIcon className="w-6 h-6 text-blue-600" /></div>
-                    <div><p className="text-2xl font-bold">{allDrugSale.length}</p><p className="text-sm text-muted-foreground">Daily Drugs Dispensed</p></div>
+                    <div><p className="text-2xl font-bold">{allDrugSale.length}</p><p className="text-sm text-muted-foreground">All Drugs Dispensed</p></div>
+                </Card>
+                <Card className="p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition-all" onClick={() => setFilter('Daily Sales')}>
+                    <div className="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center"><MedalIcon className="w-6 h-6 text-blue-600" /></div>
+                    <div><p className="text-2xl font-bold">{dailyDrugSale.length}</p><p className="text-sm text-muted-foreground">Daily Drugs Dispensed</p></div>
                 </Card>
 
             </div>
 
             <Card className="p-4">
                 <div className="flex gap-2 mb-4">
-                    {[ 'My Sales','Daily Sales'].map(f => (
+                    {[ 'My Sales','Daily Sales','All Sales'].map(f => (
                         <Button key={f} variant={filter === f ? 'default' : 'outline'} size="sm" onClick={() => setFilter(f)}>
-                            {f === 'My Sales' ? 'My Sales' : 'Daily Sales'}
+                            {f}
                         </Button>
                     ))}
                 </div>
@@ -82,14 +87,14 @@ const DrugSales = () => {
                     </thead>
                     <tbody>
                     {filteredDrugs.map(sale => {
-                        const status = getStockStatus[sale.payment_status];
+                        const status = getStockStatus[sale?.payment_status];
                         return (
                             <tr key={sale?.drugId} onClick={()=>navigate(`/pharmacy/saleDetails?sales_id=${sale.id}`)} className="border-b hover:bg-muted/50 transition-colors">
                                 <td className="p-3 font-medium">{sale?.id}</td>
                                 <td className="p-3 text-muted-foreground">{sale?.patient?.user?.name}- {sale?.patient?.user?.regID}</td>
                                 <td className="p-3">{sale?.total_amount.toLocaleString()}</td>
                                 <td className="p-3">{formatDate(sale?.expiry_date_range)}</td>
-                                <td className="p-3"><span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium border ${status.color}`}>{sale?.payment_status}</span></td>
+                                <td className="p-3"><span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium border ${status?.color}`}>{sale?.payment_status}</span></td>
                             </tr>
                         );
                     })}

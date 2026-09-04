@@ -9,16 +9,19 @@ import { Badge } from '@/components/ui/badge';
 import {Search, Package, AlertTriangle, Pill, Hourglass, MedalIcon} from 'lucide-react';
 import {drugStore, labStore} from "../../store/store.jsx";
 import {useNavigate} from "react-router-dom";
+import LabTestDetailModal from "../../components/modals/LabTestModal.jsx";
 
 const AllLabTest = () => {
     const {  getLowStockDrugs, getExpiringDrugs } = useDrugs();
     const [searchQuery, setSearchQuery] = useState('');
     const [filter, setFilter] = useState('all');
+    const [isOpen, setIsOpen] = useState(false);
+    const [selectedTest, setSelectedTest] = useState({});
 
     const {drugSale,allDrugSale} = drugStore()
     const {labTest,allLabTest} = labStore()
 
-    console.log(labTest)
+
 
     const navigate = useNavigate()
 
@@ -26,8 +29,8 @@ const AllLabTest = () => {
     const expiring = getExpiringDrugs();
 
     let displayedDrugs = labTest;
-    if (filter === 'My Sales') displayedDrugs = labTest;
-    else if (filter === 'Daily Sales') displayedDrugs = allLabTest;
+    if (filter === 'My Tests') displayedDrugs = labTest;
+    else if (filter === 'Daily Tests') displayedDrugs = allLabTest;
     /*else if (filter === 'pending') displayedDrugs = pendingDrugs;*/
 
     const filteredDrugs = searchQuery
@@ -60,15 +63,15 @@ const AllLabTest = () => {
 
             <Card className="p-4">
                 <div className="flex gap-2 mb-4">
-                    {[ 'My Sales','Daily Sales'].map(f => (
+                    {[ 'My Tests','Daily Tests'].map(f => (
                         <Button key={f} variant={filter === f ? 'default' : 'outline'} size="sm" onClick={() => setFilter(f)}>
-                            {f === 'My Sales' ? 'My Sales' : 'Daily Sales'}
+                            {f === 'My Tests' ? 'My Tests' : 'Daily Tests'}
                         </Button>
                     ))}
                 </div>
                 <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input placeholder="Search drugs..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-10" />
+                    <Input placeholder="Search test..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-10" />
                 </div>
             </Card>
 
@@ -87,7 +90,11 @@ const AllLabTest = () => {
                     {filteredDrugs.map(sale => {
                         const status = getStockStatus[sale.lab_test_payment_status];
                         return (
-                            <tr key={sale?.drugId} onClick={()=>navigate(`/pharmacy/saleDetails?sales_id=${sale.id}`)} className="border-b hover:bg-muted/50 transition-colors">
+                            /*<tr key={sale?.drugId} onClick={()=>navigate(`/pharmacy/saleDetails?sales_id=${sale.id}`)} className="border-b hover:bg-muted/50 transition-colors">*/
+                            <tr key={sale?.drugId} onClick={()=>{
+                                setSelectedTest(sale)
+                                setIsOpen(true)
+                            }} className="border-b hover:bg-muted/50 transition-colors">
                                 <td className="p-3 font-medium">{sale?.lab_test_name}</td>
                                 <td className="p-3 text-muted-foreground">{sale?.patient?.user?.name}- {sale?.patient?.user?.regID}</td>
                                 <td className="p-3">{sale?.lab_test_amount.toLocaleString()}</td>
@@ -100,6 +107,8 @@ const AllLabTest = () => {
                 </table>
                 {filteredDrugs.length === 0 && <p className="text-center text-muted-foreground py-8">No drugs found</p>}
             </div>
+
+            <LabTestDetailModal labTestId={selectedTest.id} selectedLab={selectedTest} open={isOpen} onOpenChange={setIsOpen}/>
         </div>
     );
 };

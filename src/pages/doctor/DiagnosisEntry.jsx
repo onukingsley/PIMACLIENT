@@ -38,14 +38,14 @@ import {
   CheckCircle,
   AlertCircle,
 } from 'lucide-react';
-import {drugStore, paymentStore, userStore} from "../../store/store.jsx";
+import {diagnosisStore, drugStore, paymentStore, userStore} from "../../store/store.jsx";
 import axiosClient from "../../service/axiosClient.js";
 import {Dialog, DialogContent, DialogTitle} from "@radix-ui/react-dialog";
 import {DialogHeader} from "../../components/ui/dialog.js";
 
 const DiagnosisEntry = () => {
   const navigate = useNavigate();
-  const { addDiagnosis } = useDiagnoses();
+ /* const { addDiagnosis } = useDiagnoses();*/
   const { patients, searchPatients } = usePatients();
 
   const [searchParams] = useSearchParams();
@@ -56,6 +56,8 @@ const DiagnosisEntry = () => {
   const [patientSearch, setPatientSearch] = useState('');
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [activeTab, setActiveTab] = useState('clinical');
+
+  const {addDiagnosis} = diagnosisStore()
 
   const [vitals, setVitals] = useState({
     temperature: '',
@@ -320,7 +322,11 @@ const DiagnosisEntry = () => {
     axiosClient.post('/addDiagnosis', diagnosisData)
         .then(({data})=>{
             console.log(data)
-          navigate(`/doctor/patientDetail/${selectedPatient.regID}`)
+          if (data.message.toLowerCase().includes('success')){
+            addDiagnosis(data.data.fullDiagnosis)
+            navigate(`/doctor/patientDetail/${selectedPatient.regID}`)
+          }
+
         }).catch(e=>alert(e))
 
   /*  const diagnosis = {

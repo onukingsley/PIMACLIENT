@@ -61,6 +61,7 @@ const DrugRequestPage = () => {
     const [showDetailDialog, setShowDetailDialog] = useState(false);
     const [selectedRequest, setSelectedRequest] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const {addDrugRequest} = drugStore();
 
     // Form state for new request
     const [formData, setFormData] = useState({
@@ -168,6 +169,8 @@ const DrugRequestPage = () => {
                  .then(({data})=>{
                      toast.success('Drug request submitted successfully');
                      setShowAddDialog(false);
+                     addDrugRequest(data.data)
+                     console.log(data.data)
                      alert(data.message)
                      resetForm();
                      fetchRequests();
@@ -352,7 +355,7 @@ const DrugRequestPage = () => {
                                 <tbody>
                                 {filteredRequests.length > 0 ? (
                                     filteredRequests.map((request) => {
-                                        console.log(request)
+
                                         const statusConfig = getStatusConfig(request.status);
                                         const priorityConfig = getPriorityConfig(request.priority);
                                         return (

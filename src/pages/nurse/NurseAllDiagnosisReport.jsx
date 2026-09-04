@@ -586,7 +586,7 @@ const AllDiagnosisReport = () => {
                                                 size="sm"
                                                 className="hover:bg-blue-100"
                                                 // onClick={() => handleEditReport(report)}
-                                                onClick={() => navigate(`/doctor/editdiagnosisReport?patient_regID=${diagnosis?.patient?.user?.regID}&diagnosisReport_id=${report.id}`)}
+                                                onClick={() => navigate(`/nurse/editdiagnosisReport?patient_regID=${diagnosis?.patient?.user?.regID}&diagnosisReport_id=${report.id}`)}
                                             >
                                                 <FileText className="w-4 h-4" />
                                                 Edit

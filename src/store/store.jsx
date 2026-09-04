@@ -1,6 +1,7 @@
 import {create} from 'zustand'
 import {generateDiagnosisId} from "../lib/mockData.js";
 import {persist} from "zustand/middleware";
+import labStock from "../pages/lab/LabStock.jsx";
 
 export const  userStore = create((set)=>{
     return {
@@ -99,6 +100,8 @@ export const diagnosisStore = create((set)=>{
             set({pendingConsultation: consultation})
         }),
 
+
+
         totalDailyConsultation:[],
         setTotalDailyConsultation: ((consultation)=>{
             set({totalDailyConsultation: consultation})
@@ -119,6 +122,30 @@ export const diagnosisStore = create((set)=>{
         setDiagnosisReport: ((diagnosisReport)=>{
             set({diagnosisReport: diagnosisReport})
         }),
+
+
+        addDiagnosisReport: ((fullDiagnosis, report)=>{
+            set((state)=>{
+
+                console.log(state.diagnosisReport)
+                if (fullDiagnosis['ward_status'] == 'inPatient' ){
+                    return {
+                        inwardDiagnosis : [fullDiagnosis, ...Object.values(state.inwardDiagnosis)],
+                        diagnosisReport : [report, ...state.diagnosisReport]
+                    }
+                }else if(fullDiagnosis['ward_status'] == 'outPatient' ){
+
+                    return {
+                        outPatientDiagnosis : [fullDiagnosis, ...Object.values(state.outPatientDiagnosis)],
+                        diagnosisReport : [report, ...state.diagnosisReport]
+                    }
+                }
+
+                return {  diagnosisReport : [report, ...state.diagnosisReport]}
+
+            })
+        }),
+
 
 
         updateSelectedDiagnosis: ((fullDiagnosis)=>{
@@ -143,6 +170,91 @@ export const diagnosisStore = create((set)=>{
             })
         }),
 
+        updateDiagnosis: ((fullDiagnosis)=>{
+
+            console.log(fullDiagnosis['ward_status'])
+
+            set((state)=>{
+
+                if (fullDiagnosis['ward_status'] == 'inPatient' ){
+                    const outPatient = state?.outPatientDiagnosis
+
+                    console.log(state.outPatientDiagnosis)
+
+                    const diagnosisStatus = Object.values(outPatient)?.find((item)=>{
+                        console.log(item.id, fullDiagnosis.id)
+                        return item.id == fullDiagnosis.id;
+                    })
+
+                    console.log(diagnosisStatus)
+                    if (diagnosisStatus){
+                        return {
+                            doctorsDiagnosis : Object.values(state.doctorsDiagnosis)?.map((item)=> item.id == fullDiagnosis.id ? fullDiagnosis : item  ) ,
+                            outPatientDiagnosis : Object.values(state.outPatientDiagnosis)?.filter((item)=> item.id !== fullDiagnosis.id ) ,
+                            inwardDiagnosis : [fullDiagnosis, ...Object.values(state.inwardDiagnosis)]
+                        }
+                    }else {
+                        return {
+                            doctorsDiagnosis : Object.values(state.doctorsDiagnosis)?.map((item)=> item.id == fullDiagnosis.id ? fullDiagnosis : item  ) ,
+                            inwardDiagnosis : Object.values(state.inwardDiagnosis)?.map((item)=> item.id == fullDiagnosis.id ? fullDiagnosis : item  ) ,
+
+                        }
+                    }
+
+                }else if(fullDiagnosis['ward_status'] == 'outPatient' ){
+
+
+
+
+                    const diagnosisStatus = Object.values(state?.inwardDiagnosis).find((item)=>{
+                        return item?.id == fullDiagnosis?.id;
+                    })
+
+                    console.log(diagnosisStatus)
+                    if (diagnosisStatus){
+                        return {
+                            doctorsDiagnosis : Object.values(state?.doctorsDiagnosis)?.map((item)=> item.id == fullDiagnosis.id ? fullDiagnosis : item  ) ,
+                            inwardDiagnosis : Object.values(state?.inwardDiagnosis)?.filter((item)=> item.id !== fullDiagnosis.id ) ,
+                            outPatientDiagnosis : [ fullDiagnosis, ...Object.values(state?.outPatientDiagnosis)]
+                        }
+                    }else {
+                        return {
+                            doctorsDiagnosis : Object.values(state?.doctorsDiagnosis)?.map((item)=> item.id == fullDiagnosis.id ? fullDiagnosis : item  ) ,
+                            outPatientDiagnosis : Object.values(state?.outPatientDiagnosis)?.map((item)=> item.id == fullDiagnosis.id ? fullDiagnosis : item  ) ,
+
+                        }
+                    }
+
+
+                }
+
+
+
+
+            })
+        }),
+        addDiagnosis: ((fullDiagnosis)=>{
+            set((state)=>{
+
+                if (fullDiagnosis['ward_status'] == 'inPatient' ){
+                    return {
+                        doctorsDiagnosis: [fullDiagnosis, ...state.doctorsDiagnosis],
+                        inwardDiagnosis : [fullDiagnosis, ...state.inwardDiagnosis]
+                    }
+                }else if(fullDiagnosis['ward_status'] == 'outPatient' ){
+
+                    return {
+                        doctorsDiagnosis: [fullDiagnosis, ...state.doctorsDiagnosis],
+                        outPatientDiagnosis : [fullDiagnosis, ...state.outPatientDiagnosis]
+                    }
+                }
+
+                return { doctorsDiagnosis: [fullDiagnosis, ...state.doctorsDiagnosis],}
+
+
+            })
+        }),
+
         consultations : [],
         setConsultations : ((consultations)=>{
            set({consultations:consultations})
@@ -161,7 +273,9 @@ export const diagnosisStore = create((set)=>{
             set((state)=>{
 
                 return {
-                    consultations : [...state.consultations, consultation]
+                    consultations : [...state.consultations, consultation],
+                    dailyConsultation : [...state.dailyConsultation, consultation],
+                    pendingConsultation : [consultation, ...state.pendingConsultation]
                 }
             })
         }),
@@ -261,9 +375,34 @@ export const labStore = create((set)=>{
             set({labStock})
         },
 
+        addLabStock: ((labstock) => {
+            set((state) => {
+                return {
+                    labStock: [labstock, ...state.labStock],
+
+                }
+            })
+        }),
+
+
+        addPendingLabStock: ((labstock) => {
+            set((state) => {
+                return {
+                    labPendingStock: [labstock, ...Object.values(state?.labPendingStock)],
+
+                }
+            })
+        }),
         addLabStockRequest: ((labstock) => {
             set((state) => {
-                return {labStock: [labstock, ...state.labStock]}
+
+                console.log(labstock)
+                return {
+                    labRestockRequest: [labstock, ...Object.values(state.labRestockRequest)],
+                    myLabRestockRequest: [labstock, ...Object.values(state.myLabRestockRequest)],
+                    pendingLabRestockRequest: [labstock, ...Object.values(state.pendingLabRestockRequest)],
+
+                }
             })
         }),
 
@@ -282,12 +421,12 @@ export const labStore = create((set)=>{
 
 
 
-        addLabRestockRequest: ((labstock) => {
+        /*addLabRestockRequest: ((labstock) => {
             set((state) => {
                 return {labRestockRequest: [labstock, ...state.labRestockRequest]}
             })
         }),
-
+*/
         labRestockRequest: null,
         setLabRestockRequest: (labRestockRequest) => {
             set({labRestockRequest})
@@ -443,6 +582,36 @@ export const paymentStore = create((set)=>{
             set({expensesChart: chatData})
         }),
 
+        drugSalesChart: [],
+        setDrugSalesChart:  ((chatData)=>{
+            set({drugSalesChart: chatData})
+        }),
+
+        drugRevenueChart: [],
+        setDrugRevenueChart:  ((chatData)=>{
+            set({drugRevenueChart: chatData})
+        }),
+
+        drugRemainingChart: [],
+        setDrugRemainingChart:  ((chatData)=>{
+            set({drugRemainingChart: chatData})
+        }),
+
+        drugQuantitySoldChart: [],
+        setDrugQuantitySoldChart:  ((chatData)=>{
+            set({drugQuantitySoldChart: chatData})
+        }),
+
+        labTestCount: [],
+        setLabTestCount:  ((chatData)=>{
+            set({labTestCount: chatData})
+        }),
+
+        labTestRevenue: [],
+        setLabTestRevenue:  ((chatData)=>{
+            set({labTestRevenue: chatData})
+        }),
+
         deptChart: [],
         setDeptChart:  ((chatData)=>{
             set({deptChart: chatData})
@@ -493,7 +662,22 @@ export const paymentStore = create((set)=>{
         }),
         setRate: (rate)=>{
             set({rates:rate})
-        }
+        },
+
+        consultationRates : [],
+        setConsultationRate: (rate)=>{
+            set({consultationRates:rate})
+        },
+
+        enrollmentRates : [],
+        setEnrollmentRate: (rate)=>{
+            set({enrollmentRates:rate})
+        },
+
+        labTestRates : [],
+        setLabTestRate: (rate)=>{
+            set({labTestRates:rate})
+        },
 
 
 
@@ -530,6 +714,11 @@ export const paymentStore = create((set)=>{
          setAllDrugSale : (salesData)=>{
              set({allDrugSale:salesData})
          },
+
+         dailyDrugSale: [],
+         setDailyDrugSale : (salesData)=>{
+             set({dailyDrugSale:salesData})
+         },
          outOfStock: [],
          setOutOfStock : (salesData)=>{
              set({outOfStock:salesData})
@@ -546,7 +735,9 @@ export const paymentStore = create((set)=>{
              set((state)=>{
                  /* state.drugs.push(drug)*/
                  return {
-                     drugSale: [drugSale, ...state.drugSale]
+                     drugSale: [drugSale, ...state.drugSale],
+                     allDrugSale: [drugSale, ...state.allDrugSale],
+                     dailyDrugSale: [drugSale, ...state.dailyDrugSale],
                  }
              })
          }),
@@ -599,7 +790,15 @@ export const paymentStore = create((set)=>{
              set((state)=>{
                  /* state.drugs.push(drug)*/
                  return {
-                     drugSale: [drugStock, ...state.drugRestockRequest]
+                     drugRestockRequest: [drugStock, ...state.drugRestockRequest]
+                 }
+             })
+         }),
+         addDrugRequest: ((drugStock)=>{
+             set((state)=>{
+                 /* state.drugs.push(drug)*/
+                 return {
+                     pendingDrugs: [drugStock, ...state.pendingDrugs]
                  }
              })
          }),

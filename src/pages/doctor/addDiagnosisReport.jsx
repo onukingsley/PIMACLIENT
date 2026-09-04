@@ -38,7 +38,7 @@ import {
     CheckCircle,
     AlertCircle,
 } from 'lucide-react';
-import {drugStore, paymentStore, userStore} from "../../store/store.jsx";
+import {diagnosisStore, drugStore, paymentStore, userStore} from "../../store/store.jsx";
 import axiosClient from "../../service/axiosClient.js";
 import {Dialog, DialogContent, DialogTitle} from "@radix-ui/react-dialog";
 import {DialogHeader} from "../../components/ui/dialog.js";
@@ -94,6 +94,7 @@ const AddDiagnosisReport = () => {
     const {drugs} = drugStore()
     const {rates} = paymentStore()
     const {doctor} = userStore()
+    const {addDiagnosisReport} = diagnosisStore()
 
 
 
@@ -313,6 +314,7 @@ const AddDiagnosisReport = () => {
             .then(({data})=>{
                 console.log(data)
                 alert(data.message)
+                addDiagnosisReport(data.data.fullDiagnosis,data.data.diagnosisReport)
                 navigate(`/doctor/patientDetail/${selectedPatient.regID}`)
                 navigate(`/doctor/AlldiagnosisReport?diagnosis_id=${searchParams.get('diagnosis_id')}`)
             }).catch(e=>console.log(e))

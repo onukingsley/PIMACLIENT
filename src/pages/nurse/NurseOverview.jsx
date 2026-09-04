@@ -138,10 +138,10 @@ const NurseOverview = () => {
                                 <div
                                     key={report.id}
                                     className="flex items-center justify-between p-3 rounded-lg border hover:bg-muted transition-colors cursor-pointer"
-                                    onClick={() => {
-                                        setSelectedDrugModal(test)
+                                   /* onClick={() => {
+                                        setSelectedDrugModal(report)
                                         setShowDrugModal(true)
-                                    }}
+                                    }}*/
                                 >
                                     <div className="flex-1">
                                         <p className="text-sm font-medium">Diagnosis: {report.diagnosis.final_diagnosis} || {report.diagnosis.final_diagnosis}</p>
@@ -171,14 +171,14 @@ const NurseOverview = () => {
                                             status={report.diagnosis.ward_status|| 'pending'}
                                             size="sm"
                                         />
-                                        <Button variant="ghost" size="sm" className="hover:bg-green-100">
+                                       {/* <Button variant="ghost" size="sm" className="hover:bg-green-100">
                                             <Eye className="w-4 h-4"/>
-                                        </Button>
+                                        </Button>*/}
                                     </div>
                                 </div>
                             )
                         })}
-                        {labTest?.length === 0 && <p className="text-center text-sm text-muted-foreground py-4">No labTest records</p>}
+                        {diagnosisReport?.length === 0 && <p className="text-center text-sm text-muted-foreground py-4">No labTest records</p>}
                     </div>
                 </Card>
 

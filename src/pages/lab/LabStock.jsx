@@ -42,7 +42,7 @@ const LabStock = () => {
     const [filter, setFilter] = useState('all');
 
     const {drugs,lowStock,outOfStock,pendingDrugs, drugRestockRequest,myDrugRestockRequest,pendingDrugRestockRequest,updateDrugRestockRequest} = drugStore()
-    const {labStock,labLowStock,labOutOfStock,labPendingStock, labRestockRequest,myLabRestockRequest,pendingLabRestockRequest,updateLabRestockRequest} = labStore()
+    const {labStock,labLowStock,labOutOfStock,labPendingStock, labRestockRequest,myLabRestockRequest,pendingLabRestockRequest,addLabStockRequest} = labStore()
     const [showAddDialog, setShowAddDialog] = useState(false);
     const [showDetailDialog, setShowDetailDialog] = useState(false);
     const [showRestockDialog, setShowRestockDialog] = useState(false);
@@ -109,7 +109,8 @@ const LabStock = () => {
                 .then(({data})=>{
                     toast.success('Lab restock submitted successfully');
                     setShowAddDialog(false);
-                    updateLabRestockRequest(data.data)
+                    addLabStockRequest(data.data)
+                    console.log(data.data)
                     alert(data.message)
                     setShowRestockDialog(false)
                     setFormData({})
@@ -204,6 +205,7 @@ const LabStock = () => {
                     {(filter == 'restockRequest' || filter == 'myRequest' || filter == 'pendingRequest') ? (
                         <tbody>
                         {filteredDrugs?.length > 0 && filteredDrugs?.map(drug => {
+
                             const status = getStockStatus[drug?.status];
                             return (
                                 <tr key={drug.drugId} className="border-b hover:bg-muted/50 transition-colors">
@@ -211,14 +213,14 @@ const LabStock = () => {
                                         e.stopPropagation();
                                         setSelectedRequest(drug);
                                         setShowDetailDialog(true);
-                                    }} className="p-3 font-medium">{drug.lab_stock.name}</td>
-                                    <td className="p-3 text-muted-foreground">{drug.lab_stock.name}</td>
-                                    <td className="p-3"><Badge variant="outline" className="text-xs">{drug.user.name}</Badge></td>
-                                    <td className="p-3">{drug.quantity} units</td>
-                                    <td className="p-3">{drug?.lab_stock.amount ? drug.lab_stock.amount.toLocaleString() : 0}</td>
+                                    }} className="p-3 font-medium">{drug?.lab_stock?.name}</td>
+                                    <td className="p-3 text-muted-foreground">{drug?.lab_stock?.name}</td>
+                                    <td className="p-3"><Badge variant="outline" className="text-xs">{drug?.user?.name}</Badge></td>
+                                    <td className="p-3">{drug?.quantity} units</td>
+                                    <td className="p-3">{drug?.lab_stock?.amount ? drug?.lab_stock?.amount.toLocaleString() : 0}</td>
                                     <td className="p-3">{formatDate(drug?.expiry_date_range)}</td>
-                                    <td className="p-3"><span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium border ${status.color}`}>{drug.status}</span></td>
-                                    {(drug.status == 'pending' ) && (
+                                    <td className="p-3"><span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium border ${status?.color}`}>{drug?.status}</span></td>
+                                    {/*{(drug.status == 'pending' ) && (
                                         <td className="p-3">
                                             <Button
                                                 variant="ghost"
@@ -233,7 +235,7 @@ const LabStock = () => {
                                             </Button>
                                         </td>
 
-                                    )}
+                                    )}*/}
                                 </tr>
                             );
                         })}

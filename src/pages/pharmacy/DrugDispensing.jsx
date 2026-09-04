@@ -51,7 +51,7 @@ import DiagnosisDetailModal from "../../components/modals/DiagnosisModal.jsx";
 
 const DrugDispensing = () => {
     const navigate = useNavigate();
-    const { drugs } = drugStore();
+    const { drugs,addDrugSale} = drugStore();
     const { getPatientById } = usePatients();
     const { updateDrug } = useDrugs();
     const { addSale } = useDrugSales();
@@ -177,11 +177,13 @@ const DrugDispensing = () => {
 
         axiosClient.post('/updateDelieveryStatus',payload)
             .then((data)=>{
-                console.log(data.data);
+                console.log(data.data.data.sales);
+                addDrugSale(data.data.data.sales)
                 if (data.status == 201){
                     setApiMessage(data.data.message)
                     setShowPayment(false)
                     setShowMessage(true)
+
                     handleGetSales()
                     setTimeout(()=>{
                         /*setShowMessage(false)*/

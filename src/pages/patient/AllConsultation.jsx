@@ -219,7 +219,7 @@ const AllConsultaion  = () => {
             axiosClient.post('/updateDoctorConsultation',payload)
                 .then((data)=>{
                     showToast('Consultation Update',data.message)
-                    removeAwaitingConsultation(consultation)
+
                     addConsultation(consultation)
 
                     navigate(`/doctor/patientDetail/${regID}?consultation_id=${consultation_id}`);

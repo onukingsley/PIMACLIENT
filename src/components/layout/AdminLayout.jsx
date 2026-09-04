@@ -25,7 +25,11 @@ const AdminLayout = () => {
         { label: 'Patients', path: '/admin/patient', icon: 'Users', roles: ['admin'] },
         { label: 'Drugs', path: '/admin/drugs', icon: 'Users', roles: ['admin'] },
         { label: 'Lab Equipments', path: '/admin/labStock', icon: 'Users', roles: ['admin'] },
-        { label: 'Departments', path: '/admin/departments', icon: 'Building2', roles: ['admin'] },
+        { label: 'Payments', path: '/admin/payment', icon: 'Users', roles: ['admin'] },
+        { label: 'Rates', path: '/admin/rates', icon: 'Users', roles: ['admin'] },
+        { label: 'Drug Sales', path: '/admin/drugSale', icon: 'Users', roles: ['admin'] },
+        { label: 'Lab Test', path: '/admin/labTest', icon: 'Users', roles: ['admin'] },
+       /* { label: 'Departments', path: '/admin/departments', icon: 'Building2', roles: ['admin'] },
         { label: 'Reports', path: '/admin/reports', icon: 'BarChart3', roles: ['admin'] },
         { label: 'Configuration', path: '/admin/config', icon: 'Settings2', roles: ['admin'] },
         { label: 'Patient Registration', path: '/clerk/registration', icon: 'UserPlus', roles: ['clerk'] },
@@ -33,7 +37,7 @@ const AdminLayout = () => {
         { label: 'Lab Tests', path: '/lab/tests', icon: 'FlaskConical', roles: ['lab'] },
         { label: 'Drug Stock', path: '/pharmacy/stock', icon: 'Package', roles: ['pharmasist'] },
         { label: 'Payments', path: '/finance/payments', icon: 'Banknote', roles: ['finance'] },
-    ]
+   */ ]
 
     return (
         <div className="min-h-screen bg-background">

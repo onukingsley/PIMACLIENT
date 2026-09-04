@@ -44,7 +44,7 @@ import {
     ArrowUpDown,
     Download,
     Printer,
-    RefreshCw, HandHeart,
+    RefreshCw, HandHeart, NotebookPen, EditIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {adminUserManagement, drugStore, labStore} from '../../store/store.jsx';
@@ -61,7 +61,11 @@ const AdminLabStock = () => {
     const [filter, setFilter] = useState('all');
     const [showAddDialog, setShowAddDialog] = useState(false);
     const [showDetailDialog, setShowDetailDialog] = useState(false);
+    const [showEditLabStock, setShowEditLabStock] = useState(false);
+    const [showApprovalDialog, setShowApprovalDialog] = useState(false);
+    const [showRestockDialog, setShowRestockDialog] = useState(false);
     const [selectedRequest, setSelectedRequest] = useState(null);
+    const [selectedLabStock, setSelectedLabStock] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Form state for new request
@@ -190,6 +194,118 @@ const AdminLabStock = () => {
             setIsSubmitting(false);
         }
     };
+
+    const handleDrugEdit = ()=>{
+
+        setIsSubmitting(true);
+        try {
+            const payload = {
+                drugStock_id: selectedRequest.id,
+                quantity: parseInt(formData.quantity),
+                notes: formData.notes,
+                title: formData.title,
+
+            };
+
+
+
+
+            axiosClient.post('/updateLabStock', formData)
+                .then(({data})=>{
+                    toast.success('Drug successfully was Updated successfully');
+                    setShowAddDialog(false);
+                    //updateDrugRestockRequest(data.data)
+                    alert(data.message)
+                    setFormData({})
+                    setShowEditLabStock(false)
+                })
+                .catch(e=> {
+                    alert(e)
+                    setFormData({})
+                })
+
+        } catch (error) {
+            console.error('Error submitting request:', error);
+            toast.error(error.response?.data?.message || 'Failed to submit request');
+        } finally {
+            setIsSubmitting(false);
+        }
+    }
+
+    const handleLabStockApproval = ()=>{
+        setIsSubmitting(true);
+        try {
+
+
+
+
+
+            axiosClient.post('/approveLabStock', formData)
+                .then(({data})=>{
+                    toast.success('Lab Item successfully was Updated successfully');
+                    setShowAddDialog(false);
+                    //updateDrugRestockRequest(data.data)
+                    alert(data.message)
+                    setShowApprovalDialog(false)
+                    setFormData({})
+                })
+                .catch(e=> {
+                    alert(e)
+                    setFormData({})
+                })
+
+        } catch (error) {
+            console.error('Error submitting request:', error);
+            toast.error(error.response?.data?.message || 'Failed to submit request');
+        } finally {
+            setIsSubmitting(false);
+        }
+    }
+
+
+    const handleRequest = async () => {
+        if (!formData.quantity) {
+            toast.error('Please select a drug and specify quantity');
+            return;
+        }
+
+
+
+
+        setIsSubmitting(true);
+        try {
+            const payload = {
+                drugStock_id: selectedRequest.id,
+                quantity: parseInt(formData.quantity),
+                notes: formData.notes,
+                title: formData.title,
+
+            };
+            console.log(formData)
+
+
+            axiosClient.post('/updateRestockRequest', formData)
+                .then(({data})=>{
+                    toast.success('Drug restock submitted successfully');
+                    setShowAddDialog(false);
+
+                    alert(data.message)
+                    setShowRestockDialog(false)
+                    setFormData({})
+                })
+                .catch(e=> {
+                    alert(e)
+                    setFormData({})
+                })
+
+        } catch (error) {
+            console.error('Error submitting request:', error);
+            toast.error(error.response?.data?.message || 'Failed to submit request');
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
 
     const resetForm = () => {
         setFormData({
@@ -458,7 +574,7 @@ const AdminLabStock = () => {
                                                     </Badge>
                                                 </td>
                                                 <td className="p-3">
-                                                    <Button
+                                                   {/* <Button
                                                         variant="ghost"
                                                         size="sm"
                                                         onClick={(e) => {
@@ -468,6 +584,19 @@ const AdminLabStock = () => {
                                                         }}
                                                     >
                                                         <Eye className="w-4 h-4" />
+                                                    </Button>*/}
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setSelectedRequest(request);
+                                                            setShowRestockDialog(true);
+                                                            setFormData(request)
+
+                                                        }}
+                                                    >
+                                                        <CheckCircle className="w-4 h-4" />
                                                     </Button>
                                                 </td>
                                             </tr>
@@ -520,13 +649,46 @@ const AdminLabStock = () => {
                                                         size="sm"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
-                                                            setSelectedRequest(request);
+                                                            setSelectedLabStock(request);
                                                             setShowDetailDialog(true);
                                                         }}
                                                     >
                                                         <Eye className="w-4 h-4" />
                                                     </Button>
+                                                    {(filter == 'pending') ? (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setSelectedLabStock(request);
+                                                                setShowApprovalDialog(true);
+                                                                setFormData(request)
+
+                                                            }}
+                                                        >
+                                                            <EditIcon className="w-4 h-4" />
+                                                        </Button>
+                                                    )
+                                                    :(
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setSelectedLabStock(request);
+                                                                    setShowEditLabStock(true);
+                                                                    setFormData(request)
+
+                                                                }}
+                                                            >
+                                                                <EditIcon className="w-4 h-4" />
+                                                            </Button>
+                                                        )
+                                                    }
+
                                                 </td>
+
                                             </tr>
                                         );
                                     })}
@@ -768,7 +930,7 @@ const AdminLabStock = () => {
             {/* Request Details Dialog */}
             <Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
                 <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-                    {selectedRequest && (
+                    {selectedLabStock && (
                         <>
                             <DialogHeader>
                                 <div className="flex items-start justify-between">
@@ -778,13 +940,13 @@ const AdminLabStock = () => {
                                             Request Details
                                         </DialogTitle>
                                         <DialogDescription>
-                                            Request #{selectedRequest.id} • {formatDate(selectedRequest.created_at)}
+                                            Request #{selectedLabStock.id} • {formatDate(selectedLabStock.created_at)}
                                         </DialogDescription>
                                     </div>
-                                    <Badge className={`text-xs ${getStatusConfig(selectedRequest.status).color}`}>
+                                    <Badge className={`text-xs ${getStatusConfig(selectedLabStock.status).color}`}>
                                         <span className="flex items-center gap-1">
-                                            {getStatusConfig(selectedRequest.status).icon}
-                                            {getStatusConfig(selectedRequest.status).label}
+                                            {getStatusConfig(selectedLabStock.status).icon}
+                                            {getStatusConfig(selectedLabStock.status).label}
                                         </span>
                                     </Badge>
                                 </div>
@@ -796,21 +958,21 @@ const AdminLabStock = () => {
                                     <Card className="p-4 bg-muted/30">
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             <div>
-                                                <p className="text-xs text-muted-foreground">Drug Name</p>
+                                                <p className="text-xs text-muted-foreground">Lab Item</p>
                                                 <p className="font-semibold text-lg">
-                                                    {selectedRequest.name || selectedRequest.drug_name || 'N/A'}
+                                                    {selectedLabStock.name || selectedRequest.drug_name || 'N/A'}
                                                 </p>
-                                                <p className="text-sm text-muted-foreground">
+                                               {/* <p className="text-sm text-muted-foreground">
                                                     {selectedRequest.generic || 'N/A'}
-                                                </p>
+                                                </p>*/}
                                             </div>
                                             <div className="text-right">
                                                 <p className="text-xs text-muted-foreground">Requested Quantity</p>
                                                 <p className="font-bold text-2xl text-primary">
-                                                    {selectedRequest.quantity}
+                                                    {selectedLabStock.quantity}
                                                 </p>
                                                 <p className="text-xs text-muted-foreground">
-                                                    Current Stock: {selectedRequest.drug?.quantity || 'N/A'}
+                                                    Current Stock: {selectedLabStock.drug?.quantity || 'N/A'}
                                                 </p>
                                             </div>
                                         </div>
@@ -840,17 +1002,17 @@ const AdminLabStock = () => {
                                             <MessageSquare className="w-4 h-4" />
                                             Description
                                         </p>
-                                        <p className="text-sm mt-1">{selectedRequest.description}</p>
+                                        <p className="text-sm mt-1">{selectedLabStock.description}</p>
                                     </Card>
 
 
-                                    {selectedRequest.notes && (
+                                    {selectedLabStock.notes && (
                                         <Card className="p-4">
                                             <p className="text-xs text-muted-foreground flex items-center gap-2">
                                                 <FileText className="w-4 h-4" />
                                                 Additional Notes
                                             </p>
-                                            <p className="text-sm mt-1">{selectedRequest.notes}</p>
+                                            <p className="text-sm mt-1">{selectedLabStock.notes}</p>
                                         </Card>
                                     )}
 
@@ -865,33 +1027,33 @@ const AdminLabStock = () => {
                                                 <div className="flex-1">
                                                     <p className="text-sm font-medium">Request Created</p>
                                                     <p className="text-xs text-muted-foreground">
-                                                        {formatDate(selectedRequest.created_at)}
+                                                        {formatDate(selectedLabStock.created_at)}
                                                     </p>
                                                 </div>
                                             </div>
-                                            {selectedRequest.updated_at !== selectedRequest.created_at && (
+                                            {selectedLabStock.updated_at !== selectedLabStock.created_at && (
                                                 <div className="flex items-center gap-3">
                                                     <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                                                        selectedRequest.status === 'approved'
+                                                        selectedLabStock.status === 'approved'
                                                             ? 'bg-green-100'
-                                                            : selectedRequest.status === 'rejected'
+                                                            : selectedLabStock.status === 'rejected'
                                                                 ? 'bg-red-100'
                                                                 : 'bg-yellow-100'
                                                     }`}>
-                                                        {selectedRequest.status === 'approved' && (
+                                                        {selectedLabStock.status === 'approved' && (
                                                             <CheckCircle className="w-4 h-4 text-green-600" />
                                                         )}
-                                                        {selectedRequest.status === 'rejected' && (
+                                                        {selectedLabStock.status === 'rejected' && (
                                                             <XCircle className="w-4 h-4 text-red-600" />
                                                         )}
-                                                        {selectedRequest.status === 'pending' && (
+                                                        {selectedLabStock.status === 'pending' && (
                                                             <Clock className="w-4 h-4 text-yellow-600" />
                                                         )}
                                                     </div>
                                                     <div className="flex-1">
                                                         <p className="text-sm font-medium">Status Updated</p>
                                                         <p className="text-xs text-muted-foreground">
-                                                            {formatDate(selectedRequest.updated_at)}
+                                                            {formatDate(selectedLabStock.updated_at)}
                                                         </p>
                                                     </div>
                                                 </div>
@@ -930,6 +1092,497 @@ const AdminLabStock = () => {
                     )}
                 </DialogContent>
             </Dialog>
+
+
+            <Dialog open={showEditLabStock} onOpenChange={()=>{ setShowEditLabStock(false); }}>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+
+                    {selectedLabStock && (
+                        <>
+                            <DialogHeader>
+                                <div className="flex items-start justify-between">
+                                    <div>
+                                        <DialogTitle className="flex items-center gap-2">
+                                            <Package className="w-5 h-5 text-primary" />
+                                            {selectedLabStock.name} Details
+                                        </DialogTitle>
+                                        <DialogDescription>
+                                            Request #{selectedLabStock.id} • {formatDate(selectedLabStock.created_at)}
+                                        </DialogDescription>
+                                    </div>
+                                    {/* <Badge className={`text-xs ${getStatusConfig(selectedRequest.status).color}`}>
+                                        <span className="flex items-center gap-1">
+                                            {getStatusConfig(selectedRequest.status).icon}
+                                          {getStatusConfig(selectedRequest.status).label}
+                                        </span>
+                      </Badge>*/}
+                                </div>
+                            </DialogHeader>
+
+                            <ScrollArea className="flex-1 pr-4">
+                                <div className="space-y-6 py-4">
+                                    {/* Drug Info */}
+                                    <Card className="p-4 bg-muted/30">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <p className="text-xs text-muted-foreground">Lab Item</p>
+                                                {/*<p className="font-semibold text-lg">
+                                                    {selectedRequest.name ?? selectedRequest.drug_stock.name ?? 'N/A'}
+                                                </p>*/}
+                                                <Input
+
+                                                    value={formData.name}
+                                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                                    placeholder="Enter quantity needed"
+                                                    className="mt-1.5"
+                                                />
+                                                {/*<Input
+
+                                                    value={formData.generic}
+                                                    onChange={(e) => setFormData({ ...formData, generic: e.target.value })}
+                                                    placeholder="Enter generic Name"
+                                                    className="mt-1.5"
+                                                />*/}
+                                                {/* <p className="text-sm text-muted-foreground">
+                                                    {selectedRequest.generic ?? selectedRequest.drug_stock.generic ??'N/A'}
+                                                </p>*/}
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="text-xs text-muted-foreground"> Quantity</p>
+                                                {/*<p className="font-bold text-2xl text-primary">
+                              {selectedRequest.quantity}
+                            </p>*/}
+                                                <p className="text-xs text-muted-foreground">
+                                                    Requested Stock: {selectedLabStock.quantity || 'N/A'}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </Card>
+
+                                    {/* Request Details */}
+                                    {/*<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <Card className="p-4">
+                                            <p className="text-xs text-muted-foreground">Requested By</p>
+                                            <p className="font-medium flex items-center gap-2">
+                                                <User className="w-4 h-4 text-muted-foreground" />
+                                                {selectedRequest.requested_by_name || 'Unknown'}
+                                            </p>
+                                        </Card>
+                                        <Card className="p-4">
+                                            <p className="text-xs text-muted-foreground">Priority</p>
+                                            <Badge className={`mt-1 ${getPriorityConfig(selectedRequest.priority).color}`}>
+                                                {getPriorityConfig(selectedRequest.priority).label}
+                                            </Badge>
+                                        </Card>
+                                    </div>*/}
+
+                                    {/* Reason & Notes */}
+
+
+                                    <Card className="p-4">
+                                        <p className="text-xs text-muted-foreground flex items-center gap-2">
+                                            <NotebookPen className="w-4 h-4" />
+                                            Item Description
+                                        </p>
+                                        <Input
+
+                                            value={formData.description}
+                                            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                                            placeholder="Enter quantity needed"
+                                            className="mt-1.5"
+                                        />
+                                        {/*<p className="text-sm mt-1">{selectedRequest.description ?? selectedRequest.drug_stock.description}</p>*/}
+                                    </Card>
+
+
+                                    <div>
+                                        <Label className="text-sm font-medium">Quantity *</Label>
+                                        <Input
+                                            type="number"
+                                            min="1"
+                                            value={formData.quantity }
+                                            onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
+                                            placeholder={`Requested Quantity : ${selectedLabStock.quantity}`}
+                                            className="mt-1.5"
+                                        />
+                                    </div>
+
+                                    {/* <div>
+                                        <Label className="text-sm font-medium">Title *</Label>
+                                        <Input
+
+                                            value={formData.title}
+                                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                            placeholder="Enter quantity needed"
+                                            className="mt-1.5"
+                                        />
+                                    </div>*/}
+
+                                    <div>
+                                        <Label className="text-sm font-medium">Price *</Label>
+                                        <Input
+
+                                            value={formData.amount}
+                                            onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+                                            placeholder="Enter quantity needed"
+                                            className="mt-1.5"
+                                        />
+                                    </div>
+
+
+                                </div>
+                            </ScrollArea>
+
+                            {/* Actions */}
+                            <DialogFooter className="border-t pt-4 flex-shrink-0 flex-wrap gap-2">
+                                {/* {selectedRequest.status === 'pending' && (
+                                    <>
+                                        <Button
+                                            variant="outline"
+                                            className="border-red-200 text-red-600 hover:bg-red-50"
+                                            onClick={() => handleStatusUpdate(selectedRequest.id, 'rejected')}
+                                        >
+                                            <XCircle className="w-4 h-4 mr-1" />
+                                            Reject
+                                        </Button>
+                                        <Button
+                                            className="bg-green-600 hover:bg-green-700"
+                                            onClick={() => handleStatusUpdate(selectedRequest.id, 'approved')}
+                                        >
+                                            <CheckCircle className="w-4 h-4 mr-1" />
+                                            Approve
+                                        </Button>
+                                    </>
+                                )}*/}
+                                <Button variant="primary" onClick={() => {
+                                    setShowEditLabStock(false)
+                                    setFormData({})
+                                }}>
+                                    cancel
+                                </Button>
+                                <Button variant="outline" onClick={() => handleDrugEdit()}>
+                                    Update Drug
+                                </Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </DialogContent>
+            </Dialog>
+
+
+            <Dialog open={showRestockDialog} onOpenChange={()=>{ setShowRestockDialog(false); setFormData({})}}>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+                    {selectedRequest && (
+                        <>
+                            <DialogHeader>
+                                <div className="flex items-start justify-between">
+                                    <div>
+                                        <DialogTitle className="flex items-center gap-2">
+                                            <Package className="w-5 h-5 text-primary" />
+                                            {selectedRequest.name} Details
+                                        </DialogTitle>
+                                        <DialogDescription>
+                                            Request #{selectedRequest.id} • {formatDate(selectedRequest.created_at)}
+                                        </DialogDescription>
+                                    </div>
+                                    {/* <Badge className={`text-xs ${getStatusConfig(selectedRequest.status).color}`}>
+                                        <span className="flex items-center gap-1">
+                                            {getStatusConfig(selectedRequest.status).icon}
+                                          {getStatusConfig(selectedRequest.status).label}
+                                        </span>
+                      </Badge>*/}
+                                </div>
+                            </DialogHeader>
+
+                            <ScrollArea className="flex-1 pr-4">
+                                <div className="space-y-6 py-4">
+                                    {/* Drug Info */}
+                                    <Card className="p-4 bg-muted/30">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <p className="text-xs text-muted-foreground">Drug Name</p>
+                                                <p className="font-semibold text-lg">
+                                                    {selectedRequest.name ?? selectedRequest.lab_stock.name ?? 'N/A'}
+                                                </p>
+                                               {/* <p className="text-sm text-muted-foreground">
+                                                    {selectedRequest.generic ?? selectedRequest.drug_stock.generic ??'N/A'}
+                                                </p>*/}
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="text-xs text-muted-foreground"> Quantity</p>
+                                                {/*<p className="font-bold text-2xl text-primary">
+                              {selectedRequest.quantity}
+                            </p>*/}
+                                                <p className="text-xs text-black">
+                                                    Current Stock: {selectedRequest.lab_stock.quantity || 'N/A'}
+                                                </p>
+                                                <p className="text-xs  text-primary">
+                                                    Requested Stock: {selectedRequest.quantity || 'N/A'}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </Card>
+
+                                    {/* Request Details */}
+                                    {/*<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <Card className="p-4">
+                                            <p className="text-xs text-muted-foreground">Requested By</p>
+                                            <p className="font-medium flex items-center gap-2">
+                                                <User className="w-4 h-4 text-muted-foreground" />
+                                                {selectedRequest.requested_by_name || 'Unknown'}
+                                            </p>
+                                        </Card>
+                                        <Card className="p-4">
+                                            <p className="text-xs text-muted-foreground">Priority</p>
+                                            <Badge className={`mt-1 ${getPriorityConfig(selectedRequest.priority).color}`}>
+                                                {getPriorityConfig(selectedRequest.priority).label}
+                                            </Badge>
+                                        </Card>
+                                    </div>*/}
+
+                                    {/* Reason & Notes */}
+
+
+                                    <Card className="p-4">
+                                        <p className="text-xs text-muted-foreground flex items-center gap-2">
+                                            <NotebookPen className="w-4 h-4" />
+                                            Drug Description
+                                        </p>
+                                        <p className="text-sm mt-1">{selectedRequest.description ?? selectedRequest.lab_stock.description}</p>
+                                    </Card>
+
+
+                                    <div>
+                                        <Label className="text-sm font-medium"> Requested Quantity *</Label>
+                                        <Input
+                                            type="number"
+                                            min="1"
+                                            value={formData.quantity}
+                                            onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
+                                            placeholder="Enter quantity needed"
+                                            className="mt-1.5"
+                                        />
+                                    </div>
+
+                                    {/*<div>
+                                        <Label className="text-sm font-medium">Title *</Label>
+                                        <Input
+
+                                            value={formData.title}
+                                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                            placeholder="Enter quantity needed"
+                                            className="mt-1.5"
+                                        />
+                                    </div>*/}
+
+                                    <div>
+                                        <Label className="text-sm font-medium">Amount *</Label>
+                                        <Input
+
+                                            value={formData?.lab_stock?.amount}
+                                            onChange={(e) => setFormData({ ...formData, lab_stock:{...formData.lab_stock, amount: e.target.value }})}
+                                            placeholder="Enter unit price"
+                                            className="mt-1.5"
+                                        />
+                                    </div>
+
+
+                                </div>
+                            </ScrollArea>
+
+                            {/* Actions */}
+                            <DialogFooter className="border-t pt-4 flex-shrink-0 flex-wrap gap-2">
+                                {/* {selectedRequest.status === 'pending' && (
+                                    <>
+                                        <Button
+                                            variant="outline"
+                                            className="border-red-200 text-red-600 hover:bg-red-50"
+                                            onClick={() => handleStatusUpdate(selectedRequest.id, 'rejected')}
+                                        >
+                                            <XCircle className="w-4 h-4 mr-1" />
+                                            Reject
+                                        </Button>
+                                        <Button
+                                            className="bg-green-600 hover:bg-green-700"
+                                            onClick={() => handleStatusUpdate(selectedRequest.id, 'approved')}
+                                        >
+                                            <CheckCircle className="w-4 h-4 mr-1" />
+                                            Approve
+                                        </Button>
+                                    </>
+                                )}*/}
+                                <Button variant="primary" onClick={() => {
+                                    setShowRestockDialog(false)
+                                    setFormData({})
+                                }}>
+                                    cancel
+                                </Button>
+                                <Button variant="secondary" onClick={() => handleRequest()}>
+                                    Approve
+                                </Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </DialogContent>
+            </Dialog>
+
+
+
+            <Dialog open={showApprovalDialog} onOpenChange={()=>{ setShowApprovalDialog(false); setFormData({})}}>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+                    {selectedLabStock && (
+                        <>
+                            <DialogHeader>
+                                <div className="flex items-start justify-between">
+                                    <div>
+                                        <DialogTitle className="flex items-center gap-2">
+                                            <Package className="w-5 h-5 text-primary" />
+                                            {selectedLabStock.name} Details
+                                        </DialogTitle>
+                                        <DialogDescription>
+                                            Request #{selectedLabStock.id} • {formatDate(selectedLabStock.created_at)}
+                                        </DialogDescription>
+                                    </div>
+                                    {/* <Badge className={`text-xs ${getStatusConfig(selectedRequest.status).color}`}>
+                                        <span className="flex items-center gap-1">
+                                            {getStatusConfig(selectedRequest.status).icon}
+                                          {getStatusConfig(selectedRequest.status).label}
+                                        </span>
+                      </Badge>*/}
+                                </div>
+                            </DialogHeader>
+
+                            <ScrollArea className="flex-1 pr-4">
+                                <div className="space-y-6 py-4">
+                                    {/* Drug Info */}
+                                    <Card className="p-4 bg-muted/30">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <p className="text-xs text-muted-foreground">Drug Name</p>
+                                                <p className="font-semibold text-lg">
+                                                    {selectedLabStock.name ?? selectedLabStock.lab_stock.name ?? 'N/A'}
+                                                </p>
+
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="text-xs text-muted-foreground"> Quantity</p>
+                                                {/*<p className="font-bold text-2xl text-primary">
+                              {selectedRequest.quantity}
+                            </p>*/}
+                                                <p className="text-xs text-muted-foreground">
+                                                    Requested Stock: {selectedLabStock.quantity || 'N/A'}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </Card>
+
+                                    {/* Request Details */}
+                                    {/*<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <Card className="p-4">
+                                            <p className="text-xs text-muted-foreground">Requested By</p>
+                                            <p className="font-medium flex items-center gap-2">
+                                                <User className="w-4 h-4 text-muted-foreground" />
+                                                {selectedRequest.requested_by_name || 'Unknown'}
+                                            </p>
+                                        </Card>
+                                        <Card className="p-4">
+                                            <p className="text-xs text-muted-foreground">Priority</p>
+                                            <Badge className={`mt-1 ${getPriorityConfig(selectedRequest.priority).color}`}>
+                                                {getPriorityConfig(selectedRequest.priority).label}
+                                            </Badge>
+                                        </Card>
+                                    </div>*/}
+
+                                    {/* Reason & Notes */}
+
+
+                                    <Card className="p-4">
+                                        <p className="text-xs text-muted-foreground flex items-center gap-2">
+                                            <NotebookPen className="w-4 h-4" />
+                                            Drug Description
+                                        </p>
+                                        <p className="text-sm mt-1">{selectedLabStock.description ?? selectedLabStock.lab_stock.description}</p>
+                                    </Card>
+
+
+                                    <div>
+                                        <Label className="text-sm font-medium"> Requested Quantity *</Label>
+                                        <Input
+                                            type="number"
+                                            min="1"
+                                            value={formData.quantity}
+                                            onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
+                                            placeholder="Enter quantity needed"
+                                            className="mt-1.5"
+                                        />
+                                    </div>
+
+                                    {/*<div>
+                                        <Label className="text-sm font-medium">Title *</Label>
+                                        <Input
+
+                                            value={formData.title}
+                                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                            placeholder="Enter quantity needed"
+                                            className="mt-1.5"
+                                        />
+                                    </div>*/}
+
+                                    <div>
+                                        <Label className="text-sm font-medium">Amount *</Label>
+                                        <Input
+
+                                            value={formData.amount}
+                                            onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+                                            placeholder="Enter unit price"
+                                            className="mt-1.5"
+                                        />
+                                    </div>
+
+
+                                </div>
+                            </ScrollArea>
+
+                            {/* Actions */}
+                            <DialogFooter className="border-t pt-4 flex-shrink-0 flex-wrap gap-2">
+                                {/* {selectedRequest.status === 'pending' && (
+                                    <>
+                                        <Button
+                                            variant="outline"
+                                            className="border-red-200 text-red-600 hover:bg-red-50"
+                                            onClick={() => handleStatusUpdate(selectedRequest.id, 'rejected')}
+                                        >
+                                            <XCircle className="w-4 h-4 mr-1" />
+                                            Reject
+                                        </Button>
+                                        <Button
+                                            className="bg-green-600 hover:bg-green-700"
+                                            onClick={() => handleStatusUpdate(selectedRequest.id, 'approved')}
+                                        >
+                                            <CheckCircle className="w-4 h-4 mr-1" />
+                                            Approve
+                                        </Button>
+                                    </>
+                                )}*/}
+                                <Button variant="primary" onClick={() => {
+                                    setShowRestockDialog(false)
+                                    setFormData({})
+                                }}>
+                                    cancel
+                                </Button>
+                                <Button variant="secondary" onClick={() => handleLabStockApproval()}>
+                                    Approve
+                                </Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </DialogContent>
+            </Dialog>
+
+
+
+
+
         </div>
     );
 };

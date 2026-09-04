@@ -31,7 +31,8 @@ const PatientManagement = () => {
     useEffect(()=>{
         if(searchQuery){
             const filter =  patients.filter((items)=> {
-                return items.regID.toLowerCase().includes(searchQuery.toLowerCase()) || items.name.toLowerCase().includes(searchQuery.toLowerCase())
+                console.log(items)
+                return items?.user?.regID?.toLowerCase().includes(searchQuery?.toLowerCase()) || items?.name?.toLowerCase().includes(searchQuery?.toLowerCase())
             })
             setFilteredStaff(filter)
         }else {setFilteredStaff(patients)}

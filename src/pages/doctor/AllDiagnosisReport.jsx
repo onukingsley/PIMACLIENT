@@ -625,7 +625,8 @@ const AllDiagnosisReport = () => {
                         </p>
                         <Button
                             className="mt-4"
-                            onClick={() => setShowAddForm(true)}
+                            /*onClick={() => setShowAddForm(true)}*/
+                            onClick={() => navigate(`/doctor/diagnosisReport/new?diagnosis_id=${diagnosis.id}&regID=${diagnosis.patient.user.regID}`)}
                         >
                             <Plus className="w-4 h-4 mr-2" />
                             Add First Report
