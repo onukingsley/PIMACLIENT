@@ -163,9 +163,10 @@ const DrugRequestPage = () => {
                 description: formData.description,
                 generic: formData.generic,
                 notes: formData.notes,
+                dosage: formData.dosage,
             };
 
-             axiosClient.post('/addDrugRequest', payload)
+             axiosClient.post('/newDrugRequest', payload)
                  .then(({data})=>{
                      toast.success('Drug request submitted successfully');
                      setShowAddDialog(false);
@@ -493,6 +494,16 @@ const DrugRequestPage = () => {
 
                                     value={formData.generic}
                                     onChange={(e) => setFormData({ ...formData, generic: e.target.value })}
+                                    placeholder="Enter Drug Name"
+                                    className="mt-1.5"
+                                />
+                            </div>
+                            <div>
+                                <Label className="text-sm font-medium">Dosage </Label>
+                                <Input
+
+                                    value={formData.dosage}
+                                    onChange={(e) => setFormData({ ...formData, dosage: e.target.value })}
                                     placeholder="Enter Drug Name"
                                     className="mt-1.5"
                                 />

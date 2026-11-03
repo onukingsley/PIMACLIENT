@@ -696,6 +696,16 @@ export const paymentStore = create((set)=>{
 
              set({drugs:drugsData})
          },
+         availableDrugs : [],
+         setAvailableDrugs : (drugsData)=>{
+
+             //using immerse
+            /* set((state)=>{
+                 state.drugs = drugData;
+             })*/
+
+             set({availableDrugs:drugsData})
+         },
          addDrugs: ((drug)=>{
              set((state)=>{
                 /* state.drugs.push(drug)*/
@@ -705,9 +715,20 @@ export const paymentStore = create((set)=>{
              })
          }),
 
+
          drugSale: [],
          setDrugSale : (salesData)=>{
              set({drugSale:salesData})
+         },
+
+         expiredDrug: [],
+         setExpiredDrug : (salesData)=>{
+             set({expiredDrug:salesData})
+         },
+
+         almostExpired: [],
+         setAlmostExpired : (salesData)=>{
+             set({almostExpired:salesData})
          },
 
          allDrugSale: [],

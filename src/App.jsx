@@ -12,19 +12,9 @@ import AdminDashboard from '@/pages/admin/AdminDashboard';
 import StaffManagement from '@/pages/admin/StaffManagement';
 
 // Clerk
-import ClerkDashboard from '@/pages/clerk/ClerkDashboard';
-import PatientRegistration from '@/pages/clerk/PatientRegistration';
-import PatientRecords from '@/pages/clerk/PatientRecords';
-import PaymentCollection from '@/pages/clerk/PaymentCollection';
 
-// Doctor
-import DoctorDashboard from '@/pages/doctor/DoctorDashboard';
-import PatientDiagnosis from '@/pages/doctor/PatientDiagnosis';
-import DiagnosisEntry from '@/pages/doctor/DiagnosisEntry';
 
-// Lab
-import LabDashboard from '@/pages/lab/LabDashboard';
-import TestAndResults from '@/pages/lab/TestAndResults';
+
 
 // Pharmacy
 import PharmacyDashboard from '@/pages/pharmacy/PharmacyDashboard';
@@ -32,21 +22,8 @@ import DrugDispensing from '@/pages/pharmacy/DrugDispensing';
 import DrugStock from '@/pages/pharmacy/DrugStock';
 
 // Nurse
-import NurseDashboard from '@/pages/nurse/NurseDashboard';
-import DiagnosisUpdate from '@/pages/nurse/DiagnosisUpdate';
-import DrugAdministration from '@/pages/nurse/DrugAdministration';
 
-// Finance
-import FinanceDashboard from '@/pages/finance/FinanceDashboard';
-import ProfitLossAnalysis from '@/pages/finance/ProfitLossAnalysis';
-import SalaryAllowances from '@/pages/finance/SalaryAllowances';
 
-// Secretary
-import SecretaryDashboard from '@/pages/secretary/SecretaryDashboard';
-import LeaveApplicationPage from '@/pages/secretary/LeaveApplication';
-
-// Patient
-import PatientDashboard from '@/pages/patient/PatientDashboard';
 
 // Shared
 import ProfilePage from '@/pages/shared/ProfilePage';
@@ -119,11 +96,27 @@ import AdminRate from "./pages/admin/AdminRates.jsx";
 import AdminRates from "./pages/admin/AdminRates.jsx";
 import AdminDrugSales from "./pages/admin/AdminDrugSales.jsx";
 import AdminLabTest from "./pages/admin/AdminLabTest.jsx";
+import ManagerLayout from "./components/layout/ManagerLayout.jsx";
+import FinanceDashboard from "./pages/finance/FinanceDashboard.jsx";
+import SalaryAllowances from "./pages/finance/SalaryAllowances.jsx";
+import ProfitLossAnalysis from "./pages/finance/ProfitLossAnalysis.jsx";
+import SalesDrug from "./pages/pharmacy/SalesDrug.jsx";
+import SalesDrugSales from "./pages/pharmacy/SalesDrugSales.jsx";
+import Hero from "./components/common/HeroSlide.jsx";
+import HeroSlider from "./pages/landing pages/HomePage.jsx";
+import Subscription from "./pages/landing pages/Subscription.jsx";
+import Onboarding from "./pages/landing pages/OnboardingPage.jsx";
+import About from "./pages/landing pages/AboutPage.jsx";
+import Contact from "./pages/landing pages/Contact.jsx";
 
 function RoleRedirect() {
   const { isAuthenticated, user } = userStore();
 
   return <Navigate to={`/${user?.user_role}`} replace />;
+}
+
+function PaymentCollection() {
+    return null;
 }
 
 function App() {
@@ -133,156 +126,116 @@ function App() {
   const {setUsers,setPatient,setStaff,setDailyPatient,setTotalPatient,setnoOfStaff,setApprovedAndPendingStockRequest,setTotalPaidAndUnpaidConsultation,setTotalPaidAndUnpaidDrugSale,setTotalPaidAndUnpaidLabTest,setPendingAndApprovedDrugStock,setApprovedAndPendingLabStockRequest,setApprovedAndPendingLabStock, setPatients,setLabScientists,setClerks,setAccountants,setDoctors,setNurses,setPharmasists} = adminUserManagement()
   const {setAwaitingConsultation,setConsultations, setDailyConsultation, setPendingConsultation, setDiagnosisReport, setDoctorsDiagnosis,setInwardDiagnosis,setOutPatientDiagnosis,setTotalDailyConsultation,setTotalPendingConsultation} = diagnosisStore()
   const {setPayment,setCreditPayment,setDebitPayment,setRate,setTotalRevenue,setTotalExpenses,setTotalSalary,setTotalConsultation,setTotalDrugSale,setTotalLabTest,setDeptChart,setPnlChart, setLabPnlChart,setDrugPnlChart,setTotalDrugExpenses,setTotalLabExpenses,setNetProfit,setGrossMargin,setExpensesChart,setTotalEnrollment,setPendingPayment, setConsultationRate,setEnrollmentRate,setLabTestRate,setDrugQuantitySoldChart,setDrugRemainingChart,setDrugRevenueChart,setDrugSalesChart,setLabTestCount,setLabTestRevenue} = paymentStore()
-  const {setDrugs,setAllDrugSale,setDailyDrugSale,setDrugSale,setMyDrugRestockRequest,setPendingDrugRestockRequest,setDrugRestockRequest,setPendingDrugs,setLowStock,setOutOfStock} = drugStore()
+  const {setAvailableDrugs,setDrugs,setAllDrugSale,setDailyDrugSale,setDrugSale,setExpiredDrug,setAlmostExpired,setMyDrugRestockRequest,setPendingDrugRestockRequest,setDrugRestockRequest,setPendingDrugs,setLowStock,setOutOfStock} = drugStore()
   const {setLeaveApplication,setsalaryallowance,setPendingLeaveApplication,setApprovedLeaveApplication,setDeniedLeaveApplication} = salaryLeaveStore()
 
   useEffect(()=>{
       switch (user?.user_role){
-          case 'doctor':
-                axiosClient.get('/getDoctorOverview')
-                    .then(({data})=>{
 
-                        setDoctor(data.data.doctor)
-                        setDoctorsDiagnosis(data.data.doctor.diagnosis)
-                        setTotalDailyConsultation(data.data.noOfDailyConsultaion)
-                        setTotalPendingConsultation(data.data.noOfPendingConsultation)
-                        setDailyConsultation(data.data.dailyConsultation)
-                        setReport(data.data.unitReport)
-                        setPendingConsultation(data.data.dailyPendingConsultation)
-                        setConsultations(data.data.doctor.consultation)
-                        setDiagnosisReport(data.data.doctor.user.diagnosis_report)
-                        console.log(data.data.doctor.user.diagnosis_report)
-                        setLeaveApplication(data.data.doctor.user.leaveApplication)
-                        setsalaryallowance(data.data.doctor.user.salaryAllowances)
-                        setInwardDiagnosis(data.data.inwardPatient)
-                        setOutPatientDiagnosis(data.data.outPatient)
-                        setPatient(data.data.patients)
-                        setDrugs(data.data.drugs)
-                        setRate(data.data.rates)
-
-
-
-
-
-
-                    })
-
-                    .catch(e=>console.log(e))
-              break;
-          case 'nurse':
-              axiosClient.get('/getNurseOverview')
-                  .then(({data})=>{
-                    setNurse(data.data.nurse);
-                    setDiagnosisReport(data.data.nurse.user.diagnosis_report)
-                    setLeaveApplication(data.data.nurse.user.leaveApplication)
-                    setsalaryallowance(data.data.nurse.user.salaryAllowances)
-                    setReport(data.data.unitReport)
-                    setOutPatientDiagnosis(Object.values(data.data.outPatient))
-                    setInwardDiagnosis(Object.values(data.data.inwardPatient))
-                      setPatient(data.data.patient)
-                      console.log(data.data.nurse.user.diagnosis_report)
-
-                  })
-
-                  .catch(e=>console.log(e))
-              break;
-          case 'accountant':
-              axiosClient.get('/getAccountantOverview')
-                  .then(({data})=>{
-                      setAccountant(data.data.accountant)
-                      setRate(data.data.hospitalRates)
-                      setsalaryallowance(data.data.salary)
-                      setPayment(data.data.payments)
-                      setDrugSale(data.data.drugSales)
-                      setLabTest(data.data.labTests)
-                      setCreditPayment(data.data.revenue)
-                      setDebitPayment(data.data.expenses)
-                      setReport(data.data.unitReport)
-                      setTotalRevenue(data.data.totalRevenue)
-                      setTotalExpenses(data.data.totalExpenses)
-                      setDrugRestockRequest(data.data.stockRequest)
-                      setPnlChart(data.data.pnlChart)
-                      setDeptChart(data.data.deptChart)
-                      setConsultations(data.data.consultations)
-                      setTotalLabTest(data.data.totalLabTest)
-                      setTotalDrugSale(data.data.totalDrugSale)
-                      setTotalConsultation(data.data.totalConsultation)
-                      setTotalSalary(data.data.totalSalary)
-                      setLabPnlChart(data.data.labPnlChart)
-                      setDrugPnlChart(data.data.drugPnlChart)
-                      setNetProfit(data.data.netProfit)
-                      setTotalLabExpenses(data.data.totalLabExpense)
-                      setTotalDrugExpenses(data.data.totalDrugExpense)
-                      setGrossMargin(data.data.grossMargin)
-                      setExpensesChart(data.data.expensesChart)
-                      setTotalEnrollment(data.data.totalEnrollment)
-                      setPendingPayment(Object.values(data.data.pendingPayment))
-                      console.log(data.data.pendingPayment)
-                  })
-
-                  .catch(e=>console.log(e))
-              break;
-          case 'pharmasist':
+          case 'manager':
               axiosClient.get('/getPharmasistOverview')
                   .then(({data})=>{
                       console.log(data)
-                      setPharmasist(data.data.pharmasist)
-                      setDrugs(data.data.drugStock)
+                      setLowStock(Object.values(data.data.lowStock))
+                      setOutOfStock(Object.values(data.data.outOfStock))
+                      setDrugs(data.data.allDrugs)
+                      setPendingDrugRestockRequest(data.data.pendingRestock)
+                      setPendingDrugs(Object.values(data.data.pendingRequest))
+                      setDrugSale(data.data.pharmasist.sales)
+                      setDailyDrugSale(data.data.dailyDrugSales)
+
+                      setDrugRestockRequest(data.data.restockRequest)
+                      setExpiredDrug(data.data.expiredDrug)
+                      setAlmostExpired(data.data.almostExpired)
+                      setTotalRevenue(data.data.totalDailyRevenue)
+                      setCreditPayment(data.dailyRevenue)
+                      setTotalExpenses(data.data.totalDailyExpenses)
+                      setDebitPayment(data.data.dailyExpenses)
+
+                      setDrugSalesChart(data.data.drugSalesChart)
+                      setDrugRevenueChart(data.data.drugRevenueChart)
+                      setDrugRemainingChart(data.data.drugRemainingChart)
+                      setDrugQuantitySoldChart(data.data.drugQuantitySoldChart)
+
+                      setDrugPnlChart(data.data.drugAreaChat)
+                      setPnlChart(data.data.areaChat)
+
+
+
+                      setReport(data.data.unitReport)
+
+
+                  })
+
+                  .catch(e=>console.log(e))
+              break;
+
+              case 'admin':
+              axiosClient.get('/getAdminOverview')
+                  .then(({data})=>{
+                      console.log(data)
+                      setLowStock(Object.values(data.data.lowStock))
+                      setOutOfStock(Object.values(data.data.outOfStock))
+                      setDrugs(data.data.allDrugs)
+                      setPendingDrugRestockRequest(data.data.pendingRestock)
+                      setPendingDrugs(Object.values(data.data.pendingRequest))
+                      setDrugSale(data.data.sales)
+                      setAllDrugSale(data.data.sales)
+
+                      setDrugRestockRequest(data.data.restockRequest)
+                      setExpiredDrug(data.data.expiredDrug)
+                      setAlmostExpired(data.data.almostExpired)
+                      setTotalRevenue(data.data.totalRevenue)
+                      setCreditPayment(data.revenue)
+                      setTotalExpenses(data.data.totalExpenses)
+                      setDebitPayment(data.data.expenses)
+
+                      setDrugSalesChart(data.data.drugSalesChart)
+                      setDrugRevenueChart(data.data.drugRevenueChart)
+                      setDrugRemainingChart(data.data.drugRemainingChart)
+                      setDrugQuantitySoldChart(data.data.drugQuantitySoldChart)
+
+                      setDrugPnlChart(data.data.drugAreaChat)
+                      setPnlChart(data.data.areaChat)
+
+
+
+                      setReport(data.data.unitReport)
+
+
+                  })
+
+                  .catch(e=>console.log(e))
+              break;
+
+              case 'sales':
+              axiosClient.get('/getSalesOverview')
+                  .then(({data})=>{
+                      console.log(data)
+                      setDrugs(data.data.allDrugs)
+                      setAvailableDrugs(data.data.availableDrugs)
                       setReport(data.data.unitReport)
                       setLowStock(Object.values(data.data.lowStock))
                       setOutOfStock(Object.values(data.data.outOfStock))
-                      setDrugSale(data.data.pharmasist.sales)
-                      setDailyDrugSale(data.data.dailyDrugSales)
-                      setAllDrugSale(data.data.allDrugSale)
-                      setLeaveApplication(data.data.pharmasist.user.leaveApplication)
-                      setsalaryallowance(data.data.pharmasist.user.salaryAllowances)
-                      //setDrugRestockRequest(data.data.pharmasist.user.stock_request)
-                      setDrugRestockRequest(data.data.restockRequest)
-                      setPendingDrugRestockRequest(data.data.pendingRestockRequest)
-                      setMyDrugRestockRequest(data.data.myDrugRequest)
-                      setTotalRevenue(data.data.totalRevenue)
+                      setDrugSale(data.data.dailySales)
+                      console.log(data.data.dailySales)
+                      setDailyDrugSale(data.data.dailySales)
+                      setDrugRestockRequest(data.data.pendingRestock)
+                      console.log(data.data.pendingRestock)
                       setPendingDrugs(Object.values(data.data.pendingRequest))
-                      console.log(Object.values(data.data.pendingRequest))
+                      setAlmostExpired(data.data.almostExpiredDrug)
+                      setExpiredDrug(data.data.expiredDrug)
+                      console.log(data.data.expiredDrug)
+                      console.log(data.data.almostExpiredDrug)
                   })
 
                   .catch(e=>console.log(e))
               break;
-          case 'labScientist':
-              axiosClient.get('/getLabOverview')
-                  .then(({data})=>{
-                      setLabScientist(data.data.labAttendant)
-                      setLabStock(data.data.allLabStock)
-                      console.log(data.data.allLabStock)
-                      setReport(data.data.unitReport)
-                      setLabLowStock(Object.values(data.data.lowStock))
-                      setLabOutOfStock(Object.values(data.data.outOfStock))
-                      setLabTest(data.data.labAttendant.labtest)
-                      setAllLabTest(data.data.allLabTest)
-                      setLeaveApplication(data.data.labAttendant.user.leaveApplication)
-                      setsalaryallowance(data.data.labAttendant.user.leaveApplication)
-                      setLabRestockRequest(data.data.restockRequest)
-                      setPendingLabRestockRequest(data.data.pendingRestockRequest)
-                      setLabPendingStock(Object.values(data.data.pendingRequest))
-                      console.log(Object.values(data.data.pendingRequest))
-                      setMyLabRestockRequest(data.data.myLabRequest)
-                      setTotalRevenue(data.data.totalRevenue)
-
-
-                      setReport(data.unitReport)
 
 
 
 
-
-
-
-
-
-                  })
-
-                  .catch(e=>console.log(e))
-              break;
-          case 'clerk':
+         /* case 'clerk':
               axiosClient.get('/getClerkOverview')
                   .then(({data})=>{
                       setsalaryallowance(data.data.clerk.user.salaryAllowances)
@@ -303,101 +256,8 @@ function App() {
 
                   .catch(e=>console.log(e))
               break;
+*/
 
-          case 'admin':
-              axiosClient.get('/getAdminOverview')
-                  .then(({data})=>{
-                     setUsers(data.data.users)
-                      setStaff(data.data.allStaff)
-                      setnoOfStaff(data.data.noOfStaff)
-
-
-                      setDrugs(data.data.drugStock)
-                      setPendingDrugs(data.data.pendingDrugStock)
-                      setDrugSale(data.data.drugSales)
-                      setDrugRestockRequest(data.data.stockRequest)
-                      setApprovedAndPendingStockRequest(Object.values(data.data.pendingDrugStockRequest),Object.values(data.data.approvedDrugStockRequest))
-                      setPendingAndApprovedDrugStock(Object.values(data.data.pendingDrugStock),Object.values(data.data.approvedDrugStock))
-                      setOutOfStock(Object.values(data.data.outOfStock))
-                      setLowStock(Object.values(data.data.lowStock))
-
-
-
-
-                      setLabTest(data.data.labTests)
-                      setConsultations(data.data.consultations)
-                      setApprovedAndPendingLabStock(Object.values(data.data.approvedLabStock),Object.values(data.data.pendingLabStock))
-                      console.log(Object.values(data.data.approvedLabStock),Object.values(data.data.pendingLabStock))
-                      setApprovedAndPendingLabStockRequest(Object.values(data.data.pendingLabStockRequest), Object.values(data.data.approvedLabStockRequest))
-
-
-
-                      setsalaryallowance(data.data.salary)
-                      setReport(data.data.unitReport)
-                      setRate(data.data.hospitalRates)
-                      setLeaveApplication(data.data.leaveApplication)
-                      setPendingLeaveApplication(data.data.pendingLeaveApplication)
-                      setDeniedLeaveApplication(data.data.deniedLeaveApplication)
-                      setApprovedLeaveApplication(data.data.ApprovedLeaveApplication)
-
-                      setPayment(data.data.payments)
-                      setCreditPayment(Object.values(data.data.revenue))
-                      setDebitPayment(Object.values(data.data.expenses))
-                      setTotalRevenue(data.data.totalRevenue)
-                      setTotalExpenses(data.data.totalExpenses)
-
-                      setInwardDiagnosis(data.data.inPatient)
-                      setOutPatientDiagnosis(data.data.outPatient)
-                      setTotalPaidAndUnpaidDrugSale(data.data.paidDrugSalesCount,data.unpaidDrugSalesCount,data.unpaidDrugSales,data.paidDrugSales)
-                      setTotalPaidAndUnpaidConsultation(data.data.paidConsultation,data.unpaidConsultation,data.paidConsultationCount,data.unpaidConsultationCount)
-                      setTotalPaidAndUnpaidLabTest(data.data.paidLabTests,data.unpaidLabTests,data.paidLabTestCount,data.unpaidLabTestsCount)
-                      setPnlChart(data.data.pnlChart)
-                      setDeptChart(data.data.deptChart)
-                      setConsultations(data.data.consultations)
-                      setTotalLabTest(data.data.totalLabTest)
-                      setTotalDrugSale(data.data.totalDrugSale)
-                      setTotalConsultation(data.data.totalConsultation)
-                      setTotalSalary(data.data.totalSalary)
-                      setLabPnlChart(data.data.labPnlChart)
-                      setDrugPnlChart(data.data.drugPnlChart)
-                      setNetProfit(data.data.netProfit)
-                      setTotalLabExpenses(data.data.totalLabExpense)
-                      setTotalDrugExpenses(data.data.totalDrugExpense)
-                      setGrossMargin(data.data.grossMargin)
-                      setExpensesChart(data.data.expensesChart)
-                      setTotalEnrollment(data.data.totalEnrollment)
-                      setPendingPayment(data.data.pendingPayment)
-                      setPayment(data.data.payments)
-                      setLabTestRate(Object.values(data.data.labRates))
-                      console.log(Object.values(data.data.labRates))
-                      setConsultationRate(Object.values(data.data.consultationRates))
-                      setEnrollmentRate(Object.values(data.data.enrollmentRates))
-
-                      setDrugRevenueChart(Object.values(data.data.drugRevenueChart))
-                      setDrugSalesChart(Object.values(data.data.drugSalesChart))
-                      setDrugQuantitySoldChart(Object.values(data.data.drugQuantitySoldChart))
-                      setDrugRemainingChart(Object.values(data.data.drugRemainingChart))
-
-                      setLabTestCount(Object.values(data.data.labTestCount))
-                      setLabTestRevenue(Object.values(data.data.labTestRevenue))
-
-
-
-
-
-                      setPatients(data.data.patient.data, data.data.totalPatient)
-                      setDoctors(Object.values(data.data.doctors), data.data.totalDoctor)
-                      setClerks(Object.values(data.data.clerk), data.data.totalClerk)
-                      setNurses(Object.values(data.data.nurses), data.data.totalNurses)
-                      setPharmasists(Object.values(data.data.pharmasist), data.data.totalPharmasist)
-                      setLabScientists(Object.values(data.data.labScientist), data.data.totalLabScientist)
-                      setAccountants(Object.values(data.data.accountant), data.data.totalAccountant)
-
-
-                  })
-
-                  .catch(e=>console.log(e))
-              break;
       }
 
 
@@ -419,10 +279,15 @@ function App() {
 
 
 
+        <Route path="/" element={<HeroSlider />} />
+        <Route path="/subscription" element={<Subscription />} />
+        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/qrEnrollment/:id" element={<QrPatientRegistration />} />
 
-        <Route element={<ClerkLayout/>}>
+       {/* <Route element={<ClerkLayout/>}>
           <Route path="/clerk" element={<ClerkDashboard />} />
           <Route path="/clerk/registration" element={<PatientRegistration />} />
           <Route path="/clerk/consultation" element={<ClerkConsultation />} />
@@ -433,58 +298,91 @@ function App() {
           <Route path="/labprofile" element={<ProfilePage />} />
           <Route path="/labsettings" element={<SettingsPage />} />
         </Route>
+*/}
 
-          <Route element={<DoctorLayout/>}>
-              <Route path="/doctor" element={<DoctorDashboard />} />
-              <Route path="/doctor/diagnosis" element={<AllDiagnosis />} />
-              <Route path="/doctor/editdiagnosis" element={<DiagnosisEdit />} />
-              <Route path="/doctor/editdiagnosisReport" element={<DiagnosisReportEdit />} />
-              <Route path="/doctor/diagnosis/new" element={<DiagnosisEntry />} />
-              <Route path="/doctor/diagnosisReport/new" element={<AddDiagnosisReport />} />
-              <Route path="/doctor/consultation" element={<AllConsultaion />} />
-              <Route path="/doctor/patients" element={<AllPatient />} />
-              <Route path="/doctor/patientDetail/:id" element={<PatientDetailsPage />} />
-              <Route path="/doctor/diagnosisDetail/:id" element={<DiagnosisDetailsPage />} />
-              <Route path="/doctor/diagnosisReportDetail" element={<DiagnosisReportPage />} />
-              <Route path="/doctor/AlldiagnosisReport" element={<AllDiagnosisReport />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-          </Route>
+            {/* Sales Dashboard*/}
+          <Route element={<PharmacyLayout/>}>
 
-          <Route element={<LabLayout/>}>
-              <Route path="/labScientist" element={<LabOverview />} />
-              <Route path="/lab/tests" element={<TestAndResults />} />
-              <Route path="/lab/patients" element={<AllLabPatient />} />
-              <Route path="/lab/reports" element={<TestAndResults />} />
-              <Route path="/lab/equipment" element={<LabStock />} />
-              <Route path="/lab/alllabtest" element={<AllLabTest />} />
-              <Route path="/lab/addlabstock" element={<AddLabStock />} />
-              <Route path="/lab/upload" element={<TestAndResults />} />
-              <Route path="/labprofile" element={<ProfilePage />} />
-              <Route path="/labsettings" element={<SettingsPage />} />
+              <Route path="/sales/sales/new" element={<SalesDrug />} />
 
+              <Route path="/sales" element={<PharmacyDashboard />} />
+              <Route path="/sales/stock" element={<DrugStock />} />
+              <Route path="/sales/saleDetails" element={<SaleDetailPage />} />
+
+              <Route path="/sales/requests" element={<DrugRequestPage />} />
+              <Route path="/sales/sales" element={<SalesDrugSales />} />
+
+              <Route path="/sales/all-sales" element={<PharmacyDashboard />} />
+              <Route path="/pharmacyprofile" element={<ProfilePage />} />
+              <Route path="/pharmacysettings" element={<SettingsPage />} />
           </Route>
 
 
+          {/*Manager Dashboard*/}
 
-          <Route element={<NurseLayout/>}>
-              {/*<Route path="/nurse" element={<NurseDashboard />} />*/}
-              <Route path="/nurse" element={<NurseOverview />} />
-              <Route path="/nurse/diagnosis-update" element={<DiagnosisUpdate />} />
-              <Route path="/nurse/drug-admin" element={<DrugAdministration />} />
-              <Route path="/nurse/remarks" element={<DiagnosisUpdate />} />
-              <Route path="/nurse/wards" element={<NurseDashboard />} />
-              <Route path="/nurse/patients" element={<NurseAllPatient />} />
-              <Route path="/nurse/diagnosisDetail/:id" element={<NurseDiagnosisDetail />} />
-              <Route path="/nurse/diagnosisReport/new" element={<NurseAddDiagnosisReport />} />
-              <Route path="/nurse/AlldiagnosisReport" element={<NurseAllDiagnosisReport />} />
-              <Route path="/nurse/patientDetail/:id" element={<PatientDetailsPage />} />
-              <Route path="/nurse/diagnosisReportDetail" element={<NurseDiagnosisReportPage />} />
-              <Route path="/nurse/editdiagnosisReport" element={<NurseDiagnosisReportEdit />} />
+          <Route element={<ManagerLayout/>}>
+              <Route path="/manager" element={<AdminOverview />} />
+              {/*<Route path="/admin" element={<AdminDashboard />} />*/}
+              <Route path="/manager/staff" element={<StaffManagement />} />
+              <Route path="/manager/sales/new" element={<AddDiagnosisReport />} />
 
-              <Route path="/nurseprofile" element={<ProfilePage />} />
-              <Route path="/nursesettings" element={<SettingsPage />} />
+              <Route path="/manager/editStaff" element={<StaffEdit />} />
+              <Route path="/manager/drugs" element={<AdminDrugStock />} />
+              <Route path="/manager/sales/new" element={<AddDiagnosisReport />} />
+              <Route path="/manager/drugSale" element={<AdminDrugSales />} />
+
+              {/*this is supposed to have the following tables, drugs, batches(natch no),addBatch, expiring Drugs, expired Drugs */}
+              <Route path="/manager/drugBatch" element={<AdminDrugSales />} />
+              <Route path="/manager/payment" element={<AdminPayment />} />
+              <Route path="/manager/staffEnrollment" element={<StaffRegistration />} />
+              <Route path="/manager/pnl" element={<AdminPnl />} />
+              <Route path="/manager/departments" element={<AdminDashboard />} />
+              <Route path="/manager/reports" element={<AdminDashboard />} />
+              <Route path="/manager/config" element={<SettingsPage />} />
+              <Route path="/adminProfile" element={<ProfilePage />} />
+
           </Route>
+
+
+          {/*admin Dashboard*/}
+
+          <Route element={<AdminLayout/>}>
+              <Route path="/admin" element={<AdminOverview />} />
+              {/*<Route path="/admin" element={<AdminDashboard />} />*/}
+              <Route path="/admin/staff" element={<StaffManagement />} />
+              <Route path="/admin/editStaff" element={<StaffEdit />} />
+              <Route path="/admin/drugs" element={<AdminDrugStock />} />
+              <Route path="/admin/sales/new" element={<AddDiagnosisReport />} />
+              <Route path="/admin/drugSale" element={<AdminDrugSales />} />
+
+              {/*this is supposed to have the following tables, drugs, batches(natch no),addBatch, expiring Drugs, expired Drugs */}
+              <Route path="/admin/drugBatch" element={<AdminDrugSales />} />
+              <Route path="/admin/payment" element={<AdminPayment />} />
+              <Route path="/admin/staffEnrollment" element={<StaffRegistration />} />
+              <Route path="/admin/pnl" element={<AdminPnl />} />
+              <Route path="/admin/departments" element={<AdminDashboard />} />
+              <Route path="/admin/reports" element={<AdminDashboard />} />
+              <Route path="/admin/config" element={<SettingsPage />} />
+              <Route path="/adminProfile" element={<ProfilePage />} />
+
+          </Route>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
               <Route element={<PharmacyLayout/>}>
@@ -564,19 +462,6 @@ function App() {
 
 
             {/* Secretary */}
-            <Route path="/secretary" element={<SecretaryDashboard />} />
-            <Route path="/secretary/leave" element={<LeaveApplicationPage />} />
-            <Route path="/secretary/appointments" element={<SecretaryDashboard />} />
-            <Route path="/secretary/mail" element={<SecretaryDashboard />} />
-            <Route path="/secretary/reports" element={<SecretaryDashboard />} />
-
-            {/* Patient */}
-            <Route path="/patient" element={<PatientDashboard />} />
-            <Route path="/patient/diagnosis" element={<PatientDashboard />} />
-            <Route path="/patient/lab-results" element={<PatientDashboard />} />
-            <Route path="/patient/bills" element={<PatientDashboard />} />
-            <Route path="/patient/appointments" element={<PatientDashboard />} />
-            <Route path="/patient/complaints" element={<PatientDashboard />} />
 
             {/* 404 Redirect */}
            {/* <Route

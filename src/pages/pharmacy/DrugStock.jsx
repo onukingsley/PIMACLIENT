@@ -67,8 +67,11 @@ const DrugStock = () => {
   else if (filter === 'myRequest') displayedDrugs = myDrugRestockRequest;
   else if (filter === 'pendingRequest') displayedDrugs = pendingDrugRestockRequest;
 
+  console.log(pendingDrugRestockRequest)
+  console.log(drugRestockRequest)
+
   const filteredDrugs = searchQuery
-      ? displayedDrugs.filter(d => d?.name?.toLowerCase().includes(searchQuery.toLowerCase()) || d?.generic?.toLowerCase().includes(searchQuery.toLowerCase())|| d?.drug_stock?.generic?.toLowerCase().includes(searchQuery.toLowerCase())|| d?.drug_stock?.name?.toLowerCase().includes(searchQuery.toLowerCase()))
+      ? displayedDrugs.filter(d => d?.name?.toLowerCase().includes(searchQuery.toLowerCase()) || d?.generic?.toLowerCase().includes(searchQuery.toLowerCase())|| d?.drug?.generic?.toLowerCase().includes(searchQuery.toLowerCase())|| d?.drug?.name?.toLowerCase().includes(searchQuery.toLowerCase()))
       : displayedDrugs;
 
   const getStockStatus =  {
@@ -94,7 +97,7 @@ console.log(drugRestockRequest)
     setIsSubmitting(true);
     try {
       const payload = {
-        drugStock_id: selectedRequest.id,
+        drug_id: selectedRequest.id,
         quantity: parseInt(formData.quantity),
         notes: formData.notes,
         title: formData.title,
@@ -102,7 +105,7 @@ console.log(drugRestockRequest)
       };
 
 
-      axiosClient.post('/drugRestockRequest', payload)
+      axiosClient.post('/restockRequest', payload)
           .then(({data})=>{
             toast.success('Drug restock submitted successfully');
             setShowAddDialog(false);
@@ -153,7 +156,7 @@ console.log(drugRestockRequest)
 
         <Card className="p-4">
           <div className="flex gap-2 mb-4">
-            {['all', 'low', 'outOfStock','pending','restockRequest','pendingRequest','myRequest'].map(f => (
+            {['all', 'low', 'outOfStock','pending','restockRequest'].map(f => (
                 <Button key={f} variant={filter === f ? 'default' : 'outline'} size="sm" onClick={() => setFilter(f)}>
                   {f === 'all' ? 'All' : f === 'low' ? 'Low Stock' : f === 'outOfStock' ? 'outOfStock' : f === 'restockRequest' ? 'restockRequest' : f === 'myRequest' ? 'myRequest' : f=== 'pendingRequest' ? 'pendingRequest'  : 'New Pending'}
                 </Button>
@@ -202,18 +205,19 @@ console.log(drugRestockRequest)
                 <tbody>
                 {filteredDrugs.length > 0 && filteredDrugs?.map(drug => {
                   const status = getStockStatus[drug?.status];
+                  console.log(drug)
                   return (
                       <tr key={drug.drugId} className="border-b hover:bg-muted/50 transition-colors">
                         <td onClick={(e)=>{
                           e.stopPropagation();
                           setSelectedRequest(drug);
                           setShowDetailDialog(true);
-                        }} className="p-3 font-medium">{drug.drug_stock.name}</td>
-                        <td className="p-3 text-muted-foreground">{drug.drug_stock.generic}</td>
-                        <td className="p-3"><Badge variant="outline" className="text-xs">{drug.user.name}</Badge></td>
-                        <td className="p-3">{drug.quantity} units</td>
-                        <td className="p-3">{drug?.drug_stock.amount ? drug.drug_stock.amount.toLocaleString() : 0}</td>
-                        <td className="p-3">{formatDate(drug.expiry_date_range)}</td>
+                        }} className="p-3 font-medium">{drug?.drug?.name}</td>
+                        <td className="p-3 text-muted-foreground">{drug?.drug?.generic}</td>
+                        <td className="p-3"><Badge variant="outline" className="text-xs">{drug?.user?.name}</Badge></td>
+                        <td className="p-3">{drug?.quantity} units</td>
+                        <td className="p-3">{drug?.drug?.amount ? drug?.drug?.amount.toLocaleString() : 0}</td>
+                        <td className="p-3">{formatDate(drug?.expiry_date_range)}</td>
                         <td className="p-3"><span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium border ${status?.color}`}>{drug?.status}</span></td>
                       {/*  {(drug.status == 'pending' ) && (
                             <td className="p-3">

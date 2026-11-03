@@ -13,11 +13,14 @@ import StatusBadge from "../../components/common/StatusBadge.jsx";
 import SaleDetailModal from "../../components/modals/DrugSaleModal.jsx";
 
 const PharmacyDashboard = () => {
+
+
+
   const navigate = useNavigate();
   const {  getLowStockDrugs, getExpiringDrugs } = useDrugs();
   const { sales } = useDrugSales();
 
-  const {drugs,outOfStock,lowStock,drugSale,drugRestockRequest,pendingDrugs} = drugStore()
+  const {drugs,outOfStock,lowStock,drugSale,drugRestockRequest,pendingDrugs,almostExpired,expiredDrug} = drugStore()
   const {totalRevenue} = paymentStore()
   const [showDrugModal, setShowDrugModal] = useState(false);
   const [seletedDrugModal, setSelectedDrugModal] = useState({});
@@ -51,14 +54,14 @@ const PharmacyDashboard = () => {
       </div>
 
 
-      <PageHeader title="Pharmacy Dashboard" subtitle="Drug inventory and dispensing" actions={<Button onClick={() => navigate('/pharmacy/dispense')}><Pill className="w-4 h-4 mr-2" />Dispense Drugs</Button>} />
+      <PageHeader title="Pharmacy Dashboard" subtitle="Drug inventory and dispensing" actions={<Button onClick={() => navigate('/sales/sales/new')}><Pill className="w-4 h-4 mr-2" />Dispense Drugs</Button>} />
       
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard title="Total Drugs" value={drugs?.length} icon={<Pill className="w-5 h-5" />} color="bg-blue-500" onClick={() => navigate('/pharmacy/stock')} />
         <StatCard title="Low Stock Alerts" value={lowStock?.length} icon={<AlertTriangle className="w-5 h-5" />} color="bg-red-500" onClick={() => navigate('/pharmacy/stock')} />
         <StatCard title="Out of Stock" value={outOfStock?.length} icon={<AlertTriangle className="w-5 h-5" />} color="bg-red-500" onClick={() => navigate('/pharmacy/stock')} />
         <StatCard title="Today's Sales" value={drugSale.length} icon={<ShoppingCart className="w-5 h-5" />} color="bg-green-500" />
-        <StatCard title="month's Revenue" value={totalRevenue?.toLocaleString()} icon={<TrendingUp className="w-5 h-5" />} color="bg-purple-500" />
+        {/*<StatCard title="month's Revenue" value={totalRevenue?.toLocaleString()} icon={<TrendingUp className="w-5 h-5" />} color="bg-purple-500" />*/}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -131,7 +134,7 @@ const PharmacyDashboard = () => {
             <Button variant="ghost" size="sm" onClick={() => navigate('/pharmacy/stock')}><ArrowRight className="w-4 h-4 ml-1" /></Button>
           </div>
           <div className="space-y-2 max-h-[250px] overflow-y-auto scrollbar-thin">
-            {drugSale?.slice(0, 6).map(sale => {
+            {drugSale?.slice(0, 20).map(sale => {
 
              return  (
                   <div
@@ -176,8 +179,8 @@ const PharmacyDashboard = () => {
             {drugRestockRequest?.slice(0, 6).map(drug => (
                 <div key={drug.drugId} className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
                   <div>
-                    <p className="text-sm font-medium">{drug.drug_stock?.name}</p>
-                    <p className="text-xs text-muted-foreground">{drug.generic}</p>
+                    <p className="text-sm font-medium">{drug.drug.name}</p>
+                    <p className="text-xs text-muted-foreground">{drug.drug.generic}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-semibold text-red-600">{drug.quantity} units</p>
@@ -225,7 +228,77 @@ const PharmacyDashboard = () => {
           ))}
         </div>
       </Card>
+
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* <Card className="p-6">
+          <h3 className="text-lg font-semibold mb-4">Top Selling Drugs</h3>
+          <ResponsiveContainer width="100%" height={250}>
+            <BarChart data={topDrugsChart} layout="vertical">
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <XAxis type="number" stroke="#94a3b8" fontSize={11} />
+              <YAxis dataKey="name" type="category" stroke="#94a3b8" fontSize={10} width={80} />
+              <Tooltip />
+              <Bar dataKey="count" fill="#1B6FAE" radius={[0, 4, 4, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </Card>*/}
+
+            <Card className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold">Almost Expired DrugBatch ({almostExpired.length})</h3>
+                    <Button variant="ghost" size="sm" onClick={() => navigate('/pharmacy/stock')}><ArrowRight className="w-4 h-4 ml-1" /></Button>
+                </div>
+                <div className="space-y-2 max-h-[250px] overflow-y-auto scrollbar-thin">
+                    {almostExpired?.slice(0, 100).map(drug => {
+                        const date = new Date(drug.expiring_date)
+                        return(
+                        <div key={drug.drugId} className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                            <div>
+                                <p className="text-sm font-medium">{drug?.drug?.name}</p>
+                                <p className="text-xs text-muted-foreground">{drug?.drug?.generic}</p>
+                                <p className="text-xs text-muted-foreground">Amount: ₦{parseInt(drug?.selling_price).toLocaleString()}</p>
+                            </div>
+                            <div className="text-right">
+                                <p className="text-sm font-semibold text-red-600">{drug.quantity} units</p>
+                                <p className="text-xs text-muted-foreground">Batch_no: {drug.batch_no}</p>
+                                <p className="text-xs text-muted-foreground">Exp. Date: {`${date.getDay()}-${date.getMonth()}-${date.getFullYear()}`}</p>
+                            </div>
+                        </div>
+                    )})}
+                    {lowStock?.length === 0 && <p className="text-center text-sm text-muted-foreground py-4">No low stock items</p>}
+                </div>
+            </Card>
+
+            <Card className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold">Expired DrugBatch ({expiredDrug.length})</h3>
+                    <Button variant="ghost" size="sm" onClick={() => navigate('/pharmacy/stock')}><ArrowRight className="w-4 h-4 ml-1" /></Button>
+                </div>
+                <div className="space-y-2 max-h-[250px] overflow-y-auto scrollbar-thin">
+                    {expiredDrug?.slice(0, 100).map(drug => {
+                        const date = new Date(drug.expiring_date)
+                        return(
+                            <div key={drug.drugId} className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
+                                <div>
+                                    <p className="text-sm font-medium">{drug?.drug?.name}</p>
+                                    <p className="text-xs text-muted-foreground">{drug?.drug?.generic}</p>
+                                    <p className="text-xs text-muted-foreground">Amount: ₦{parseInt(drug?.selling_price).toLocaleString()}</p>
+                                </div>
+                                <div className="text-right">
+                                    <p className="text-sm font-semibold text-red-600">{drug.quantity} units</p>
+                                    <p className="text-xs text-muted-foreground">Batch_no: {drug.batch_no}</p>
+                                    <p className="text-xs text-muted-foreground">Exp. Date: {`${date.getDay()}-${date.getMonth()}-${date.getFullYear()}`}</p>
+                                </div>
+                            </div>
+                        )})}
+                    {lowStock?.length === 0 && <p className="text-center text-sm text-muted-foreground py-4">No low stock items</p>}
+                </div>
+            </Card>
+        </div>
     </div>
+
+
   );
 };
 

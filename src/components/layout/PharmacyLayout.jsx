@@ -20,10 +20,10 @@ const PharmacyLayout = () => {
 
     const navLink = [
         { label: 'Dashboard', path: '/pharmasist', icon: 'LayoutDashboard', roles: ['pharmasist'] },
-        { label: 'Drug Dispensing', path: '/pharmacy/dispense', icon: 'Pill', roles: ['pharmasist'] },
-        { label: 'Drug Stock', path: '/pharmacy/stock', icon: 'Package', roles: ['pharmasist'] },
-        { label: 'Drug Requests', path: '/pharmacy/requests', icon: 'ShoppingCart', roles: ['pharmasist'] },
-        { label: 'Patient Drug Sales', path: '/pharmacy/sales', icon: 'CreditCard', roles: ['pharmasist'] },
+        { label: 'Drug Dispensing', path: '/sales/sales/new', icon: 'Pill', roles: ['pharmasist'] },
+        { label: 'Drug Stock', path: '/sales/stock', icon: 'Package', roles: ['pharmasist'] },
+        { label: 'Drug Requests', path: '/sales/requests', icon: 'ShoppingCart', roles: ['pharmasist'] },
+        { label: 'Patient Drug Sales', path: '/sales/sales', icon: 'CreditCard', roles: ['pharmasist'] },
 /*
         { label: 'All Drug Sales', path: '/pharmacy/all-sales', icon: 'Receipt', roles: ['pharmasist'] },
 */

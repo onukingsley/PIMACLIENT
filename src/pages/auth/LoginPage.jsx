@@ -73,12 +73,12 @@ const LoginPage = () => {
         {/* Left Side - Info */}
         <div className="hidden lg:flex flex-col items-center text-center space-y-8">
           <div className="w-24 h-24 rounded-2xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
-            <HeartPulse className="w-14 h-14 text-white" />
+            <Pill className="w-14 h-14 text-white" />
           </div>
           <div>
-            <h1 className="text-4xl font-bold text-foreground mb-3">Hospitalise</h1>
+            <h1 className="text-4xl font-bold text-foreground mb-3">PIMA</h1>
             <p className="text-lg text-muted-foreground max-w-md">
-              Comprehensive Hospital Management System designed for modern African healthcare facilities.
+              Comprehensive Pharmacy Management System designed for modern African healthcare facilities.
             </p>
           </div>
           <div className="grid grid-cols-3 gap-4 w-full max-w-md">

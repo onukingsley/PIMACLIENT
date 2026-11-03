@@ -234,7 +234,7 @@ const SaleDetailModal = ({ open, onOpenChange, saleId, saleSelect }) => {
                         </Card>
                         <Card className="p-4 bg-muted/30">
                             <p className="text-xs text-muted-foreground">Items</p>
-                            <p className="text-xl font-bold">{sale.drug_stock?.length || 0}</p>
+                            <p className="text-xl font-bold">{sale.drug_sale?.length || 0}</p>
                         </Card>
                     </div>
 
@@ -248,14 +248,14 @@ const SaleDetailModal = ({ open, onOpenChange, saleId, saleSelect }) => {
                                 </div>
                                 <div>
                                     <p className="text-xs text-muted-foreground">Dispensed By</p>
-                                    <p className="font-medium">{sale.pharmasist?.user?.name || 'N/A'}</p>
-                                    <p className="text-xs text-muted-foreground">{sale.pharmasist?.user?.regID || 'N/A'}</p>
+                                    <p className="font-medium">{sale.user.name || 'N/A'}</p>
+                                    <p className="text-xs text-muted-foreground">{sale?.user.regID || 'N/A'}</p>
                                 </div>
                             </div>
                         </Card>
 
                         {/* Doctor */}
-                        <Card className="p-4">
+                       {/* <Card className="p-4">
                             <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
                                     <Stethoscope className="w-5 h-5 text-purple-600" />
@@ -268,10 +268,10 @@ const SaleDetailModal = ({ open, onOpenChange, saleId, saleSelect }) => {
                                     </p>
                                 </div>
                             </div>
-                        </Card>
+                        </Card>*/}
 
                         {/* Patient */}
-                        <Card className="p-4">
+                       {/* <Card className="p-4">
                             <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
                                     <User className="w-5 h-5 text-green-600" />
@@ -282,7 +282,7 @@ const SaleDetailModal = ({ open, onOpenChange, saleId, saleSelect }) => {
                                     <p className="text-xs text-muted-foreground">{sale.patient?.user?.regID || 'N/A'}</p>
                                 </div>
                             </div>
-                        </Card>
+                        </Card>*/}
                     </div>
 
                     {/* Diagnosis */}
@@ -313,32 +313,32 @@ const SaleDetailModal = ({ open, onOpenChange, saleId, saleSelect }) => {
                         </div>
 
                         <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2">
-                            {sale.drug_stock?.map((drug) => (
+                            {sale.drug_sale?.map((drug) => (
                                 <div key={drug.id} className="p-3 rounded-lg bg-muted/30">
                                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                                         <div className="flex-1">
                                             <div className="flex items-center gap-2">
                                                 <Pill className="w-4 h-4 text-muted-foreground" />
-                                                <p className="font-medium">{drug.name}</p>
+                                                <p className="font-medium">{drug.drug.name}</p>
                                                 <Badge variant="outline" className="text-xs">
-                                                    {drug.pivot?.dosage || 'N/A'}
+                                                    {drug?.dosage || 'N/A'}
                                                 </Badge>
                                             </div>
-                                            <p className="text-xs text-muted-foreground mt-1">{drug.generic}</p>
+                                            <p className="text-xs text-muted-foreground mt-1">{drug?.drug?.generic}</p>
                                             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground mt-1">
-                                                <span><span className="font-medium">Qty:</span> {drug.pivot?.quantity || 0}</span>
-                                                <span><span className="font-medium">Duration:</span> {drug.pivot?.duration || 'N/A'}</span>
-                                                <span><span className="font-medium">Route:</span> {drug.pivot?.route || 'N/A'}</span>
+                                                <span><span className="font-medium">Qty:</span> {drug?.quantity || 0}</span>
+                                                <span><span className="font-medium">Duration:</span> {drug?.duration || 'N/A'}</span>
+                                                <span><span className="font-medium">Route:</span> {drug?.route || 'N/A'}</span>
                                             </div>
-                                            {drug.pivot?.instruction && (
+                                            {drug?.instruction && (
                                                 <p className="text-xs text-muted-foreground mt-1">
-                                                    <span className="font-medium">Instruction:</span> {drug.pivot.instruction}
+                                                    <span className="font-medium">Instruction:</span> {drug?.instruction}
                                                 </p>
                                             )}
                                         </div>
                                         <div className="text-right">
                                             <p className="text-sm font-semibold">
-                                                {formatCurrency(drug.pivot?.unit_price || 0)}
+                                                {formatCurrency(drug?.unit_price || 0)}
                                             </p>
                                             <p className="text-xs text-muted-foreground">per unit</p>
                                         </div>
