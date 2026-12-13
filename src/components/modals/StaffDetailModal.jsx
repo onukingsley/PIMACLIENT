@@ -297,7 +297,7 @@ const StaffDetailModal = ({ open, onOpenChange, staffId, staffData }) => {
                             </div>
                             <div>
                                 <DialogTitle className="text-xl font-bold flex items-center gap-3">
-                                    {staff.name || 'Staff Member'}
+                                    {staff?.name || 'Staff Member'}
                                     <Badge className={cn("text-xs font-medium", getRoleColor(roleType))}>
                                         {roleType.charAt(0).toUpperCase() + roleType.slice(1)}
                                     </Badge>
@@ -308,14 +308,14 @@ const StaffDetailModal = ({ open, onOpenChange, staffId, staffData }) => {
                                     )}
                                 </DialogTitle>
                                 <DialogDescription className="text-sm text-muted-foreground mt-1">
-                                    Staff ID: {staff.regID || 'N/A'} •
-                                    {staff.role_data?.specialization || staff.role_data?.level || 'Staff Member'}
+                                    Staff ID: {staff?.regID || 'N/A'} •
+                                    {staff?.role_data?.specialization || staff.role_data?.level || 'Staff Member'}
                                 </DialogDescription>
                             </div>
                         </div>
                         <div className="flex items-center gap-2">
                             <Button variant="outline" size="sm" onClick={()=>{
-                                navigate('/admin/editStaff', { state: { staffData: staff } })
+                                navigate('/manager/editStaff', { state: { staffData: staff } })
                             }}>
                                 <Edit className="w-4 h-4 mr-1" />
                                 Edit Details
@@ -429,7 +429,12 @@ const StaffDetailModal = ({ open, onOpenChange, staffId, staffData }) => {
                                             <span className="font-medium capitalize">{staff.user_role}</span>
                                         </div>
 
-                                        {staff.user_role == 'labScientist'? (
+                                        <div className="flex justify-between text-sm">
+                                            <span className="text-muted-foreground">License ID</span>
+                                            <span className="font-mono font-medium">{staff?.license_no}</span>
+                                        </div>
+
+                                     {/*   {staff.user_role == 'labScientist'? (
                                             <>
                                                 {(staff['lab_scientist'][0]?.license_id )  && (
                                                     <div className="flex justify-between text-sm">
@@ -447,7 +452,7 @@ const StaffDetailModal = ({ open, onOpenChange, staffId, staffData }) => {
                                                 </div>
                                             )}
                                             </>
-                                        )}
+                                        )}*/}
 
 
                                         {staff.role_data?.level && (

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, {useEffect, useState} from 'react';
+import {Link, useNavigate, useSearchParams} from 'react-router-dom';
 import {
     Building2, MapPin, Phone, Mail, Hash, User, Lock, Calendar,
     CheckCircle2, ArrowRight, ArrowLeft, Loader2, Shield, Crown,
@@ -9,6 +9,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import NavHeader from '../../components/common/NavHeader.jsx';
+import axiosClient from "../../service/axiosClient.js";
 
 /* ---------------------------------------------------------------
    PLANS (kept in sync with Subscription page)
@@ -49,17 +50,54 @@ export default function Onboarding() {
     const [step, setStep] = useState(1);
     const [billingCycle, setBillingCycle] = useState('monthly');
     const [submitting, setSubmitting] = useState(false);
+    const [plan, setPlan] = useState([]);
+    const [currentPlan, setCurrentPlan] = useState({});
+    const [selectedPharmacy, setSelectedPharmacy] = useState({});
     const [done, setDone] = useState(false);
+    const [searchParams] = useSearchParams();
+
 
     const [form, setForm] = useState({
         pharmacyName: '', pharmacyEmail: '', pharmacyAddress: '',
         pharmacyPhone: '', registrationNo: '',
         branchName: '', branchLocation: '', branchPhone: '',
         username: '', userEmail: '', userPassword: '', userPhone: '', userDob: '',
-        plan: 'growth',
+        plan: '',
     });
 
     const [errors, setErrors] = useState({});
+
+    /*fetch the onboarding Plan*/
+
+    useEffect(()=>{
+        axiosClient.get('/getOnboardingPlan')
+            .then((({data})=>{
+                setPlan(data.data.plan)
+            }))
+    },[])
+
+    useEffect(()=>{
+        if (searchParams && searchParams.get('message') == 'success'){
+
+            axiosClient.get(`/getPharmacy?detail=${searchParams.get('pharmacy_regID')}`)
+                .then(({data})=>{
+                    console.log(data.data.pharmacy)
+
+                    setSelectedPharmacy(data.data.pharmacy[0])
+
+                    if (plan){
+                        const currentPlan = plan.find(item=>item.id == searchParams.get('plan_id'))
+                       setCurrentPlan(currentPlan)
+                        console.log(currentPlan)
+                    }
+                    setDone(true)
+
+                }).catch(e=>console.log(e))
+        }else  if (searchParams && searchParams.get('message')== 'failed') {
+            alert('transaction failed')
+        }
+    },[searchParams,plan])
+
 
     const update = (key, val) => {
         setForm((f) => ({ ...f, [key]: val }));
@@ -106,17 +144,42 @@ export default function Onboarding() {
     };
 
     const submit = () => {
+
+        console.log(form)
+
+        const payload = {
+            'pharmacy_name' : form.pharmacyName,
+            'reg_ID' : form.registrationNo,
+            'pharmacy_phone_no' : form.pharmacyPhone,
+            'pharmacy_email' : form.pharmacyEmail,
+            'branch_name' : form.branchName,
+            'branch_address' : form.branchLocation,
+            'branch_phone_no' : form.branchPhone,
+            'user_name' : form.username,
+            'user_email' : form.userEmail,
+            'password' : form.userPassword,
+            'user_phone_no' : form.userPhone,
+            'user_address' : form.pharmacyAddress,
+            'dateOfBirth' : form.userPassword,
+            'plan_id' : form.plan,
+        }
+
+        axiosClient.post('/initializeEnrollmentPayment',payload)
+            .then(({data})=>{
+                console.log(data.data.authorization_url)
+                window.location.href = data.data.authorization_url
+            })
         setSubmitting(true);
         // TODO: replace with real API call
         setTimeout(() => {
             setSubmitting(false);
-            setDone(true);
+            /*setDone(true);*/
         }, 1400);
     };
 
     /* ---------- success screen ---------- */
     if (done) {
-        const selectedPlan = PLANS.find((p) => p.id === form.plan);
+        const selectedPlan = plan.find((p) => p.id === form.plan);
         return (
             <section className="py-16 bg-background">
                 <div className="container mx-auto px-4 max-w-2xl">
@@ -128,12 +191,12 @@ export default function Onboarding() {
                             Welcome to PIMA 🎉
                         </h1>
                         <p className="text-sm text-muted-foreground leading-relaxed mb-7">
-                            <strong className="text-foreground">{form.pharmacyName}</strong> is now onboarded on the{' '}
-                            <strong className="text-foreground">{selectedPlan?.name}</strong> plan. We've sent a
-                            verification link to <strong className="text-foreground">{form.userEmail}</strong>.
+                            <strong className="text-foreground">{selectedPharmacy?.pharmacy_name}</strong> is now onboarded on the{' '}
+                            <strong className="text-foreground">{selectedPlan?.plan_name}</strong> plan. We've sent a
+                            verification link to <strong className="text-foreground">{selectedPharmacy.email}</strong>.
                         </p>
                         <div className="flex flex-wrap gap-2.5 justify-center">
-                            <Button size="lg" onClick={() => navigate('/dashboard')}>
+                            <Button size="lg" onClick={() => navigate('/login')}>
                                 Go to dashboard <ArrowRight className="w-4 h-4 ml-1" />
                             </Button>
                             <Button asChild variant="ghost" size="lg">
@@ -217,7 +280,7 @@ export default function Onboarding() {
                         )}
 
                         {step === 2 && (
-                            <FormStep title="Your first branch" subtitle="You can add more branches later from your dashboard.">
+                            <FormStep title="Your first branch" subtitle="You can add more branches later from your dashboard." >
                                 <Field label="Branch name" icon={Store} required error={errors.branchName} full>
                                     <input
                                         value={form.branchName}
@@ -284,13 +347,39 @@ export default function Onboarding() {
                         {step === 4 && (
                             <FormStep title="Choose your plan" subtitle="You can change or cancel anytime. 14-day money-back guarantee.">
                                 <div className="col-span-full">
-                                    <PlanSelector
-                                        plans={PLANS}
+                                    {billingCycle == 'monthly' ?
+                                        <PlanSelector
+                                        plans={plan?.filter((item)=>item.period =='monthly')}
                                         billingCycle={billingCycle}
                                         setBillingCycle={setBillingCycle}
                                         selected={form.plan}
                                         onSelect={(id) => update('plan', id)}
-                                    />
+                                    /> :
+                                        billingCycle == 'quarterly' ?
+                                            <PlanSelector
+                                                plans={plan?.filter((item)=>item.period =='quarterly')}
+                                                billingCycle={billingCycle}
+                                                setBillingCycle={setBillingCycle}
+                                                selected={form.plan}
+                                                onSelect={(id) => update('plan', id)}
+                                            /> :
+                                            billingCycle == 'half' ?
+                                                <PlanSelector
+                                                    plans={plan?.filter((item)=>item.period =='half')}
+                                                    billingCycle={billingCycle}
+                                                    setBillingCycle={setBillingCycle}
+                                                    selected={form.plan}
+                                                    onSelect={(id) => update('plan', id)}
+                                                /> :
+
+                                                    <PlanSelector
+                                                        plans={plan?.filter((item)=>item.period =='yearly')}
+                                                        billingCycle={billingCycle}
+                                                        setBillingCycle={setBillingCycle}
+                                                        selected={form.plan}
+                                                        onSelect={(id) => update('plan', id)}
+                                                    /> }
+
                                 </div>
                             </FormStep>
                         )}
@@ -491,6 +580,28 @@ function PlanSelector({ plans, billingCycle, setBillingCycle, selected, onSelect
                     </button>
                     <button
                         type="button"
+                        className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+                            billingCycle === 'quarterly'
+                                ? 'bg-primary text-primary-foreground shadow-md shadow-primary/30'
+                                : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                        onClick={() => setBillingCycle('quarterly')}
+                    >
+                        Quarterly
+                    </button>
+                    <button
+                        type="button"
+                        className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+                            billingCycle === 'half'
+                                ? 'bg-primary text-primary-foreground shadow-md shadow-primary/30'
+                                : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                        onClick={() => setBillingCycle('half')}
+                    >
+                        Half
+                    </button>
+                    <button
+                        type="button"
                         className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
                             billingCycle === 'yearly'
                                 ? 'bg-primary text-primary-foreground shadow-md shadow-primary/30'
@@ -512,10 +623,10 @@ function PlanSelector({ plans, billingCycle, setBillingCycle, selected, onSelect
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 {plans.map((p) => {
-                    const Icon = p.icon;
+                    const Icon = p?.icon;
                     const isSel = selected === p.id;
-                    const price = billingCycle === 'monthly' ? p.monthly : p.yearly;
-                    const period = billingCycle === 'monthly' ? '/mo' : '/yr';
+                    const price = billingCycle === 'monthly' ? p?.monthly : p?.yearly;
+                    const period = billingCycle === 'monthly' ? '/mo' : billingCycle === 'quarterly'? '/qtr' : billingCycle === 'half'? '/hlf' : '/yr' ;
                     return (
                         <button
                             key={p.id}
@@ -523,24 +634,24 @@ function PlanSelector({ plans, billingCycle, setBillingCycle, selected, onSelect
                             className={`relative text-left bg-background border-2 rounded-xl p-4 transition-all ${
                                 isSel
                                     ? 'border-primary shadow-[0_0_0_3px_rgba(13,148,136,0.10)]'
-                                    : p.popular
+                                    : p?.popular
                                         ? 'border-border bg-gradient-to-b from-teal-50/60 to-background hover:border-primary/40'
                                         : 'border-border hover:border-primary/40'
                             }`}
                             onClick={() => onSelect(p.id)}
                         >
-                            {p.popular && (
+                            {p?.popular && (
                                 <div className="absolute -top-2 right-3 bg-primary text-primary-foreground text-[9.5px] font-extrabold tracking-wide px-2 py-0.5 rounded-full">
                                     POPULAR
                                 </div>
                             )}
                             <div className="flex items-start gap-2.5 mb-3">
-                                <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                                {/*<div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
                                     <Icon className="w-4.5 h-4.5" />
-                                </div>
+                                </div>*/}
                                 <div className="flex-1 min-w-0">
-                                    <div className="text-sm font-extrabold mb-0.5">{p.name}</div>
-                                    <div className="text-[11.5px] text-muted-foreground leading-snug">{p.tagline}</div>
+                                    <div className="text-sm font-extrabold mb-0.5">{p?.plan_name}</div>
+                                    <div className="text-[11.5px] text-muted-foreground leading-snug">{p?.duration}</div>
                                 </div>
                                 <div
                                     className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
@@ -553,10 +664,11 @@ function PlanSelector({ plans, billingCycle, setBillingCycle, selected, onSelect
                                 </div>
                             </div>
                             <div className="text-xl font-extrabold tracking-tight mb-2.5">
-                                {p.isCustom ? 'Custom' : `₦${price.toLocaleString()}${period}`}
+                               {/* {p?.isCustom ? 'Custom' : `₦${parseInt(p.price_amount).toLocaleString()}${period}`}*/}
+                                {`₦${parseInt(p?.plan_amount).toLocaleString()}${period}`}
                             </div>
                             <ul className="space-y-1">
-                                {p.features.slice(0, 3).map((f) => (
+                                {p?.feature.slice(0, 3).map((f) => (
                                     <li key={f} className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
                                         <CheckCircle2 className="w-3 h-3 text-primary flex-shrink-0" /> {f}
                                     </li>

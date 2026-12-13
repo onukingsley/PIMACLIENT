@@ -21,15 +21,18 @@ const ManagerLayout = () => {
     const navLink = [
         { label: 'Dashboard', path: '/manager', icon: 'LayoutDashboard', roles: ['admin'] },
         { label: 'PnL', path: '/manager/pnl', icon: 'LayoutDashboard', roles: ['admin'] },
-        { label: 'Staff', path: '/manager/staff', icon: 'Users', roles: ['admin'] },
-        { label: 'Patients', path: '/manager/patient', icon: 'Users', roles: ['admin'] },
-        { label: 'Dispense', path: '/manager/sales/new', icon: 'Users', roles: ['admin'] },
         { label: 'Drugs', path: '/manager/drugs', icon: 'Users', roles: ['admin'] },
-        { label: 'DrugBatch', path: '/manager/drugBatch', icon: 'Users', roles: ['admin'] },
         { label: 'Payments', path: '/manager/payment', icon: 'Users', roles: ['admin'] },
-        { label: 'Rates', path: '/manager/rates', icon: 'Users', roles: ['admin'] },
+        { label: 'Dispense', path: '/manager/sale/new', icon: 'Users', roles: ['admin'] },
+
+
+        /*{ label: 'Patients', path: '/manager/patient', icon: 'Users', roles: ['admin'] },*/
+        { label: 'DrugBatch', path: '/manager/drugBatch', icon: 'Users', roles: ['admin'] },
+        /*{ label: 'Add DrugBatch', path: '/manager/addDrugBatch', icon: 'Users', roles: ['admin'] },*/
+        /*{ label: 'Rates', path: '/manager/rates', icon: 'Users', roles: ['admin'] },*/
         { label: 'Drug Sales', path: '/manager/drugSale', icon: 'Users', roles: ['admin'] },
-        { label: 'Lab Test', path: '/manager/labTest', icon: 'Users', roles: ['admin'] },
+  /*      { label: 'Lab Test', path: '/manager/labTest', icon: 'Users', roles: ['admin'] },*/
+        { label: 'Staff', path: '/manager/staff', icon: 'Users', roles: ['admin'] },
 
 
         /*

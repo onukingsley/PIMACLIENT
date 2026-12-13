@@ -248,8 +248,8 @@ const SaleDetailModal = ({ open, onOpenChange, saleId, saleSelect }) => {
                                 </div>
                                 <div>
                                     <p className="text-xs text-muted-foreground">Dispensed By</p>
-                                    <p className="font-medium">{sale.user.name || 'N/A'}</p>
-                                    <p className="text-xs text-muted-foreground">{sale?.user.regID || 'N/A'}</p>
+                                    <p className="font-medium">{sale?.user?.name || 'N/A'}</p>
+                                    <p className="text-xs text-muted-foreground">{sale?.user?.regID || 'N/A'}</p>
                                 </div>
                             </div>
                         </Card>

@@ -1,14 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import {Link, useSearchParams} from 'react-router-dom';
 import {
     Search, CheckCircle2, Clock, X, Loader2, Building2, Crown, Zap,
     Shield, ArrowRight, Download, CreditCard, FileText, BadgeCheck,
-    HelpCircle, Sparkles, TrendingUp, ChevronDown,
+    HelpCircle, Sparkles, TrendingUp, ChevronDown, SearchIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import Footer from '../../components/common/Footer.jsx';
 import NavHeader from '../../components/common/NavHeader.jsx';
+import axios from "axios";
+import axiosClient from "../../service/axiosClient.js";
 
 /* ---------------------------------------------------------------
    MOCK DATA (replace with API calls)
@@ -74,6 +76,57 @@ export default function Subscription() {
     const [query, setQuery] = useState('');
     const [selectedPharmacy, setSelectedPharmacy] = useState(null);
     const [billingCycle, setBillingCycle] = useState('monthly');
+    const [searchParams] = useSearchParams();
+    const [plan, setPlan] = useState([]);
+    const [selectedPlan, setSelectedPlan] = useState(null);
+
+    useEffect(()=>{
+        axiosClient('/getPlan')
+            .then(({data})=>{
+                setPlan(data.data.plan)
+                console.log(data.data.plan)
+            })
+    },[])
+
+    useEffect(()=>{
+       if (searchParams && searchParams.get('message') == 'success'){
+
+           axiosClient.get(`/getPharmacy?detail=${searchParams.get('pharmacy_regID')}`)
+               .then(({data})=>{
+                   console.log(data.data.pharmacy)
+                   setSelectedPharmacy(data.data.pharmacy[0])
+                   if (plan){
+                       const currentPlan = plan.find(item=>item.id == searchParams.get('plan_id'))
+                       setSelectedPlan(currentPlan)
+                       console.log(currentPlan)
+                   }
+
+
+               }).catch(e=>console.log(e))
+       }else  if (searchParams && searchParams.get('message')== 'failed') {
+           alert('transaction failed')
+       }
+    },[searchParams,plan])
+
+    const handleSubmit = ()=>{
+        if (selectedPharmacy == null){
+            alert('please select a pharmacy')
+        }
+        if (!selectedPlan){
+            alert('please select a plan')
+        }
+
+        const payload = {
+            'pharmacy_id' : selectedPharmacy.id,
+            'plan_id' : selectedPlan.id,
+        }
+
+        axiosClient.post('/initializeSubscriptionPayment',payload)
+            .then(({data})=>{
+                console.log(data.data.authorization_url)
+                window.location.href = data.data.authorization_url
+            })
+    }
 
     return (
         <>
@@ -87,8 +140,9 @@ export default function Subscription() {
                         setQuery={setQuery}
                         selected={selectedPharmacy}
                         onSelect={setSelectedPharmacy}
+
                     />
-                    {selectedPharmacy && <CurrentSubscriptionCard pharmacy={selectedPharmacy} />}
+                    {selectedPharmacy && <CurrentSubscriptionCard pharmacy={selectedPharmacy}  />}
                 </div>
             </section>
 
@@ -103,22 +157,94 @@ export default function Subscription() {
                     <BillingToggle value={billingCycle} onChange={setBillingCycle} />
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch mt-10">
-                        {PLANS.map((plan) => (
+                        {billingCycle == 'monthly' ?
+                            <>
+                                {plan?.filter((item)=>item.period =='monthly').map((plan) =>{
+                                    return  (
+                                        <PlanCard
+                                            key={plan.id}
+                                            plan={plan}
+                                            setSelectedPlan = {setSelectedPlan}
+                                            selectedPlan={selectedPlan}
+                                            billingCycle={billingCycle}
+                                            selectedPharmacy={selectedPharmacy}
+                                            isCurrent={selectedPharmacy?.plan?.id === plan.id}
+                                        />
+                                    )
+                                })}
+                            </>
+                            : billingCycle == 'quarterly' ?
+                            <>
+                                {plan?.filter((item)=>item.period =='quarterly').map((plan) =>{
+                                    return  (
+                                        <PlanCard
+                                            key={plan.id}
+                                            plan={plan}
+                                            billingCycle={billingCycle}
+                                            setSelectedPlan = {setSelectedPlan}
+                                            selectedPlan={selectedPlan}
+                                            selectedPharmacy={selectedPharmacy}
+                                            isCurrent={selectedPharmacy?.plan?.id === plan.id}
+                                        />
+                                    )
+                                })}
+                            </> : billingCycle == 'half' ?
+                                <>
+                                    {plan?.filter((item)=>item.period =='half').map((plan) =>{
+                                        return  (
+                                            <PlanCard
+                                                key={plan.id}
+                                                plan={plan}
+                                                billingCycle={billingCycle}
+                                                setSelectedPlan = {setSelectedPlan}
+                                                selectedPlan={selectedPlan}
+                                                selectedPharmacy={selectedPharmacy}
+                                                isCurrent={selectedPharmacy?.plan?.id === plan.id}
+                                            />
+                                        )
+                                    })}
+                                </>:
+                                    <>
+                                        {plan?.filter((item)=>item.period =='yearly').map((plan) =>{
+                                            return  (
+                                                <PlanCard
+                                                    key={plan.id}
+                                                    plan={plan}
+                                                    billingCycle={billingCycle}
+                                                    setSelectedPlan = {setSelectedPlan}
+                                                    selectedPlan={selectedPlan}
+                                                    selectedPharmacy={selectedPharmacy}
+                                                    isCurrent={selectedPharmacy?.plan?.id === plan.id}
+                                                />
+                                            )
+                                        })}
+                                    </>
+
+                        }
+
+                        {/* {plan?.map((plan) => (
                             <PlanCard
                                 key={plan.id}
                                 plan={plan}
                                 billingCycle={billingCycle}
                                 selectedPharmacy={selectedPharmacy}
-                                isCurrent={selectedPharmacy && MOCK_CURRENT_SUB.plan.toLowerCase() === plan.id}
+                                isCurrent={selectedPharmacy?.plan?.id === plan.id}
                             />
-                        ))}
+                        ))}*/}
                     </div>
 
                     <div className="flex items-center justify-center gap-2 mt-8 text-sm text-muted-foreground">
                         <BadgeCheck className="w-4 h-4 text-primary" />
                         <span>All prices in Nigerian naira. VAT included. Cancel anytime.</span>
                     </div>
+                    <div className={'w-full flex justify-end'}>
+                        <Button  size="lg" onClick={()=>{handleSubmit()}} >
+                            Continue <ArrowRight className="w-4 h-4 ml-1" />
+                        </Button>
+                    </div>
+
                 </div>
+
             </section>
 
             <BillingFAQ />
@@ -159,7 +285,7 @@ function PharmacySearch({ query, setQuery, selected, onSelect }) {
     const [open, setOpen] = useState(false);
     const wrapRef = useRef(null);
 
-    useEffect(() => {
+    /*useEffect(() => {
         if (!query.trim()) { setResults([]); return; }
         setLoading(true);
         const t = setTimeout(() => {
@@ -172,7 +298,7 @@ function PharmacySearch({ query, setQuery, selected, onSelect }) {
             setOpen(true);
         }, 300);
         return () => clearTimeout(t);
-    }, [query]);
+    }, [query]);*/
 
     useEffect(() => {
         function onDocClick(e) {
@@ -181,6 +307,15 @@ function PharmacySearch({ query, setQuery, selected, onSelect }) {
         document.addEventListener('mousedown', onDocClick);
         return () => document.removeEventListener('mousedown', onDocClick);
     }, []);
+
+    const getPharmacy = (details)=>{
+        axiosClient.get(`/getPharmacy?detail=${details}`)
+            .then(({data})=>{
+                console.log(data.data.pharmacy)
+                setResults(data.data.pharmacy)
+                setOpen(true)
+            }).catch(e=>console.log(e))
+    }
 
     const handleSelect = (pharmacy) => {
         onSelect(pharmacy);
@@ -200,8 +335,10 @@ function PharmacySearch({ query, setQuery, selected, onSelect }) {
                 Find your pharmacy
             </label>
 
-            <div className="relative bg-background border-2 rounded-xl shadow-sm focus-within:border-primary focus-within:shadow-[0_0_0_4px_rgba(13,148,136,0.12)] transition-all">
+            <div className="flex bg-background border-2 rounded-xl shadow-sm focus-within:border-primary focus-within:shadow-[0_0_0_4px_rgba(13,148,136,0.12)] transition-all">
+{/*
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-muted-foreground pointer-events-none" />
+*/}
                 <input
                     type="text"
                     value={query}
@@ -213,15 +350,23 @@ function PharmacySearch({ query, setQuery, selected, onSelect }) {
                 {loading && (
                     <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-primary animate-spin" />
                 )}
+               <div className="flex space-x-5 w-8 ">
+
+                   <button
+                       onClick={()=>{getPharmacy(query)}}
+                       aria-label="get"
+                   >
+                       <SearchIcon className="w-4 h-4" />
+                   </button>
+               </div>
                 {!loading && query && (
-                    <button
-                        className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-muted hover:bg-muted-foreground/20 text-muted-foreground flex items-center justify-center transition-colors"
-                        onClick={handleClear}
-                        aria-label="Clear"
-                    >
-                        <X className="w-4 h-4" />
-                    </button>
-                )}
+                <button
+                    onClick={handleClear}
+                    aria-label="Clear"
+                >
+                    <X className="w-4 h-4" />
+                </button>
+            )}
             </div>
 
             {open && results.length > 0 && (
@@ -236,9 +381,9 @@ function PharmacySearch({ query, setQuery, selected, onSelect }) {
                                 <Building2 className="w-4 h-4" />
                             </div>
                             <div className="flex-1 min-w-0">
-                                <div className="text-sm font-bold truncate">{p.name}</div>
+                                <div className="text-sm font-bold truncate">{p.pharmacy_name}</div>
                                 <div className="text-xs text-muted-foreground truncate">
-                                    {p.email} · {p.branch}
+                                    {p.email} · {p.reg_ID}
                                 </div>
                             </div>
                             <StatusPill status={p.status} />
@@ -284,7 +429,8 @@ function StatusPill({ status }) {
 /* ---------------------------------------------------------------
    CURRENT SUBSCRIPTION CARD — mirrors dashboard StatCard grid + progress
 --------------------------------------------------------------- */
-function CurrentSubscriptionCard({ pharmacy }) {
+function CurrentSubscriptionCard({ pharmacy}) {
+    const msPerDay = 1000 * 60 * 60 * 24;
     const sub = MOCK_CURRENT_SUB;
     const progress = Math.min(100, Math.max(0, (sub.seatsUsed / sub.seatsTotal) * 100));
 
@@ -295,10 +441,10 @@ function CurrentSubscriptionCard({ pharmacy }) {
                     <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 mb-2">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Current subscription
                     </div>
-                    <h3 className="text-xl font-extrabold tracking-tight mb-1">{pharmacy.name}</h3>
+                    <h3 className="text-xl font-extrabold tracking-tight mb-1">{pharmacy.pharmacy_name}</h3>
                     <p className="text-sm text-muted-foreground">
-                        Plan: <strong className="text-foreground">{sub.plan}</strong> · Billing:{' '}
-                        <strong className="text-foreground">{sub.billingCycle}</strong>
+                        Plan: <strong className="text-foreground">{pharmacy.subscription_name}</strong> · Billing:{' '}
+                        <strong className="text-foreground">{pharmacy?.plan?.period}</strong>
                     </p>
                 </div>
                 <StatusPill status="active" />
@@ -307,13 +453,13 @@ function CurrentSubscriptionCard({ pharmacy }) {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                 <StatBlock
                     label="Renews on"
-                    value={new Date(sub.renewalDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    value={new Date(pharmacy.subscription_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                     icon={Clock}
-                    hint={`${sub.daysLeft} days remaining`}
+                    hint={`${Math.ceil((new Date(pharmacy.subscription_date) - new Date())/msPerDay )} days remaining`}
                 />
-                <StatBlock label="Amount" value={`${sub.price}/mo`} icon={CreditCard} hint="Auto-renew on" />
-                <StatBlock label="Branches" value={`${sub.branchesUsed} of ${sub.branchesTotal}`} icon={Building2} />
-                <StatBlock label="Drugs tracked" value={sub.drugsTracked.toLocaleString()} icon={FileText} />
+                <StatBlock label="Amount" value={`${parseInt(pharmacy.subscription_amount).toLocaleString()}/mo`} icon={CreditCard} hint="Auto-renew on" />
+                <StatBlock label="Branches" value={`${pharmacy?.branch?.length}`} icon={Building2} />
+                <StatBlock label="No of Staffs" value={pharmacy?.users.length} icon={FileText} />
             </div>
 
             <div className="mb-6">
@@ -371,6 +517,27 @@ function BillingToggle({ value, onChange }) {
                 >
                     Monthly
                 </button>
+
+                <button
+                    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+                        value === 'quarterly'
+                            ? 'bg-primary text-primary-foreground shadow-md shadow-primary/30'
+                            : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                    onClick={() => onChange('quarterly')}
+                >
+                    quarterly
+                </button>
+                <button
+                    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+                        value === 'half'
+                            ? 'bg-primary text-primary-foreground shadow-md shadow-primary/30'
+                            : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                    onClick={() => onChange('half')}
+                >
+                    half
+                </button>
                 <button
                     className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
                         value === 'yearly'
@@ -396,8 +563,7 @@ function BillingToggle({ value, onChange }) {
 /* ---------------------------------------------------------------
    PLAN CARD — mirrors dashboard StatCard / card hover pattern
 --------------------------------------------------------------- */
-function PlanCard({ plan, billingCycle, selectedPharmacy, isCurrent }) {
-    const Icon = plan.icon;
+function PlanCard({ plan, billingCycle, selectedPharmacy, isCurrent, selectedPlan, setSelectedPlan}) {
     const price = billingCycle === 'monthly' ? plan.monthly : plan.yearly;
     const period = billingCycle === 'monthly' ? '/month' : '/year';
     const perMonth =
@@ -407,13 +573,16 @@ function PlanCard({ plan, billingCycle, selectedPharmacy, isCurrent }) {
 
     return (
         <Card
+            /*className={`relative p-7 flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-xl`}*/
+
             className={`relative p-7 flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
-                plan.popular ? 'border-2 border-primary shadow-xl' : 'hover:border-primary/40'
+                plan.id == selectedPlan?.id ? 'border-2 border-primary shadow-xl' : 'hover:border-primary/40'
             }`}
+            onClick={()=>{setSelectedPlan(plan) }}
         >
-            {plan.popular && (
+            {plan.id == selectedPlan?.id && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[11px] font-extrabold px-3 py-1 rounded-full tracking-wide whitespace-nowrap">
-                    MOST POPULAR
+                    Selected
                 </div>
             )}
             {isCurrent && (
@@ -424,22 +593,22 @@ function PlanCard({ plan, billingCycle, selectedPharmacy, isCurrent }) {
 
             <div className="mb-5">
                 <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-3.5">
-                    <Icon className="w-5 h-5" />
+                  {/*  <Icon className="w-5 h-5" />*/}
                 </div>
-                <h3 className="text-xl font-extrabold mb-1.5">{plan.name}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{plan.tagline}</p>
+                <h3 className="text-xl font-extrabold mb-1.5">{plan?.plan_name}</h3>
+                {/*<p className="text-sm text-muted-foreground leading-relaxed">{plan?.tagline}</p>*/}
             </div>
 
             <div className="mb-6 min-h-[72px]">
-                {plan.isCustom ? (
+                {plan?.isCustom ? (
                     <div className="text-2xl font-extrabold tracking-tight text-foreground pt-2">
                         Custom pricing
                     </div>
                 ) : (
                     <>
                         <div className="text-4xl font-extrabold tracking-tight leading-none">
-                            ₦{price.toLocaleString()}
-                            <span className="text-sm font-medium text-muted-foreground ml-1">{period}</span>
+                            ₦{parseInt(plan?.plan_amount).toLocaleString()}
+                            <span className="text-sm font-medium text-muted-foreground ml-1">{plan.duration}</span>
                         </div>
                         {perMonth && (
                             <div className="text-xs text-muted-foreground mt-1.5">
@@ -451,7 +620,7 @@ function PlanCard({ plan, billingCycle, selectedPharmacy, isCurrent }) {
             </div>
 
             <ul className="space-y-2.5 mb-6 flex-1">
-                {plan.features.map((f) => (
+                {plan?.feature?.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm leading-relaxed">
                         <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                         <span>{f}</span>
@@ -460,14 +629,14 @@ function PlanCard({ plan, billingCycle, selectedPharmacy, isCurrent }) {
             </ul>
 
             <div className="flex flex-col gap-2">
-                {plan.isCustom ? (
+                {plan?.isCustom ? (
                     <Button asChild variant="outline" size="lg" className="w-full">
-                        <Link to="/contact">{plan.cta}</Link>
+                        <Link to="/contact">{plan?.cta}</Link>
                     </Button>
                 ) : (
-                    <Button asChild variant={plan.popular ? 'default' : 'outline'} size="lg" className="w-full">
+                    <Button asChild variant={plan?.popular ? 'default' : 'outline'} size="lg" className="w-full">
                         <Link to="/onboarding">
-                            {selectedPharmacy ? plan.cta : 'Get started'} <ArrowRight className="w-4 h-4 ml-1" />
+                            { 'Get started'} <ArrowRight className="w-4 h-4 ml-1" />
                         </Link>
                     </Button>
                 )}

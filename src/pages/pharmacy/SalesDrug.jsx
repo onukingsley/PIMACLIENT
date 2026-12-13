@@ -325,7 +325,7 @@ const SalesDrug = () => {
             setTotalAmount(0)
             setSelectedAmount(0)
             setSelectedDrugBatch([])
-            setopenDialog()
+            setopenDialog(false)
 
             console.log(e)
         })

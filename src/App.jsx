@@ -108,6 +108,18 @@ import Subscription from "./pages/landing pages/Subscription.jsx";
 import Onboarding from "./pages/landing pages/OnboardingPage.jsx";
 import About from "./pages/landing pages/AboutPage.jsx";
 import Contact from "./pages/landing pages/Contact.jsx";
+import Demo from "./pages/landing pages/Demo.jsx";
+import ManagerOverview from "./pages/manager/ManagerOverview.jsx";
+import ManagerPnl from "./pages/manager/ManagerPnl.jsx";
+import ManagerDrugStock from "./pages/manager/ManagerDrugStock.jsx";
+import ManagerAddDrugBatch from "./pages/manager/ManagerAddDrugBatch.jsx";
+import ManagerDrugBatch from "./pages/manager/ManagerDrugBatch.jsx";
+import ManagerStaffManagement from "./pages/manager/ManagerStaffManagement.jsx";
+import AdminOverviewNew from "./pages/owner/AdminOverviewNew.jsx";
+import OwnerPnl from "./pages/owner/OwnerPnl.jsx";
+import OwnerStaffManagement from "./pages/owner/OwnerstaffManagement.jsx";
+import OwnerDrugStock from "./pages/owner/OwnerDrugStock.jsx";
+import OwnerPayment from "./pages/owner/OwnerPayment.jsx";
 
 function RoleRedirect() {
   const { isAuthenticated, user } = userStore();
@@ -123,42 +135,60 @@ function App() {
   const { user,setDoctor,doctor,setNurse,setClerk,setAccountant,setLabScientist,setPharmasist } = userStore();
   const {setLabStock,setLabRestockRequest,setLabTest,setLabLowStock,setLabPendingStock,setMyLabRestockRequest,setPendingLabRestockRequest,setAllLabTest,setLabOutOfStock} = labStore()
   const {setReport} = UnitReportStore()
-  const {setUsers,setPatient,setStaff,setDailyPatient,setTotalPatient,setnoOfStaff,setApprovedAndPendingStockRequest,setTotalPaidAndUnpaidConsultation,setTotalPaidAndUnpaidDrugSale,setTotalPaidAndUnpaidLabTest,setPendingAndApprovedDrugStock,setApprovedAndPendingLabStockRequest,setApprovedAndPendingLabStock, setPatients,setLabScientists,setClerks,setAccountants,setDoctors,setNurses,setPharmasists} = adminUserManagement()
+  const {setUsers,setPatient,setStaff,setDailyPatient,setTotalPatient,setnoOfStaff,setApprovedAndPendingStockRequest,setTotalPaidAndUnpaidConsultation,setTotalPaidAndUnpaidDrugSale,setTotalPaidAndUnpaidLabTest,setPendingAndApprovedDrugStock,setApprovedAndPendingLabStockRequest,setApprovedAndPendingLabStock, setPatients,setLabScientists,setClerks,setAccountants,setDoctors,setNurses,setPharmasists,setSalesPerson,setManager,setAdmins} = adminUserManagement()
   const {setAwaitingConsultation,setConsultations, setDailyConsultation, setPendingConsultation, setDiagnosisReport, setDoctorsDiagnosis,setInwardDiagnosis,setOutPatientDiagnosis,setTotalDailyConsultation,setTotalPendingConsultation} = diagnosisStore()
   const {setPayment,setCreditPayment,setDebitPayment,setRate,setTotalRevenue,setTotalExpenses,setTotalSalary,setTotalConsultation,setTotalDrugSale,setTotalLabTest,setDeptChart,setPnlChart, setLabPnlChart,setDrugPnlChart,setTotalDrugExpenses,setTotalLabExpenses,setNetProfit,setGrossMargin,setExpensesChart,setTotalEnrollment,setPendingPayment, setConsultationRate,setEnrollmentRate,setLabTestRate,setDrugQuantitySoldChart,setDrugRemainingChart,setDrugRevenueChart,setDrugSalesChart,setLabTestCount,setLabTestRevenue} = paymentStore()
-  const {setAvailableDrugs,setDrugs,setAllDrugSale,setDailyDrugSale,setDrugSale,setExpiredDrug,setAlmostExpired,setMyDrugRestockRequest,setPendingDrugRestockRequest,setDrugRestockRequest,setPendingDrugs,setLowStock,setOutOfStock} = drugStore()
+  const {setAvailableDrugs,setDrugs,setAllDrugSale,setDailyDrugSale,setDrugSale,setExpiredDrug,setAlmostExpired,setMyDrugRestockRequest,setPendingDrugRestockRequest,setDrugRestockRequest,setPendingDrugs,setLowStock,setOutOfStock,setGroupedDrugBatch} = drugStore()
   const {setLeaveApplication,setsalaryallowance,setPendingLeaveApplication,setApprovedLeaveApplication,setDeniedLeaveApplication} = salaryLeaveStore()
 
   useEffect(()=>{
       switch (user?.user_role){
 
           case 'manager':
-              axiosClient.get('/getPharmasistOverview')
+              axiosClient.get('/getManagerOverview')
                   .then(({data})=>{
                       console.log(data)
                       setLowStock(Object.values(data.data.lowStock))
                       setOutOfStock(Object.values(data.data.outOfStock))
                       setDrugs(data.data.allDrugs)
                       setPendingDrugRestockRequest(data.data.pendingRestock)
+                      setPendingAndApprovedDrugStock(Object.values(data.data.pendingRequest),[])
                       setPendingDrugs(Object.values(data.data.pendingRequest))
-                      setDrugSale(data.data.pharmasist.sales)
-                      setDailyDrugSale(data.data.dailyDrugSales)
+                      setDrugSale(data.data.dailySales)
+                      setTotalDrugSale(data.data.dailySales.length)
+                      setDailyDrugSale(data.data.dailySales)
+                      setAvailableDrugs(data.data.availableDrugs)
+                      setGroupedDrugBatch(data.data.groupedBatch)
+
 
                       setDrugRestockRequest(data.data.restockRequest)
+                      setApprovedAndPendingStockRequest(Object.values(data.data.pendingRestock),data.data.allRestock)
+                      console.log(data.data.restockRequest)
+
                       setExpiredDrug(data.data.expiredDrug)
-                      setAlmostExpired(data.data.almostExpired)
+                      console.log(data.data.expiredDrug)
+                      setAlmostExpired(data.data.almostExpiredDrug)
                       setTotalRevenue(data.data.totalDailyRevenue)
                       setCreditPayment(data.dailyRevenue)
                       setTotalExpenses(data.data.totalDailyExpenses)
                       setDebitPayment(data.data.dailyExpenses)
+                      setPayment(data.data.payment)
 
                       setDrugSalesChart(data.data.drugSalesChart)
                       setDrugRevenueChart(data.data.drugRevenueChart)
                       setDrugRemainingChart(data.data.drugRemainingChart)
                       setDrugQuantitySoldChart(data.data.drugQuantitySoldChart)
 
-                      setDrugPnlChart(data.data.drugAreaChat)
-                      setPnlChart(data.data.areaChat)
+                      setDrugPnlChart(data.data.drugPnlAreaChart)
+
+                      setPnlChart(data.data.pnlAreaChart)
+
+                      setGrossMargin(data.data.grossMargin)
+                      setNetProfit(data.data.netProfit)
+                      setUsers(Object.values(data.data.users))
+                      setManager(Object.values(data.data.manager),Object.values(data.data.manager).length)
+                      /*setAdmin(data.data.manager)*/
+                      setSalesPerson(Object.values(data.data.salesPerson), Object.values(data.data.salesPerson)?.length)
 
 
 
@@ -178,25 +208,46 @@ function App() {
                       setOutOfStock(Object.values(data.data.outOfStock))
                       setDrugs(data.data.allDrugs)
                       setPendingDrugRestockRequest(data.data.pendingRestock)
+                      setPendingAndApprovedDrugStock(Object.values(data.data.pendingRequest),[])
                       setPendingDrugs(Object.values(data.data.pendingRequest))
                       setDrugSale(data.data.sales)
+                      setTotalDrugSale(data.data.sales.length)
                       setAllDrugSale(data.data.sales)
+                      setAvailableDrugs(data.data.availableDrugs)
+                      setGroupedDrugBatch(data.data.groupedBatch)
+
 
                       setDrugRestockRequest(data.data.restockRequest)
+                      setApprovedAndPendingStockRequest(Object.values(data.data.pendingRestock),data.data.allRestock)
                       setExpiredDrug(data.data.expiredDrug)
-                      setAlmostExpired(data.data.almostExpired)
+                      console.log(data.data.expiredDrug)
+                      setAlmostExpired(data.data.almostExpiredDrug)
                       setTotalRevenue(data.data.totalRevenue)
-                      setCreditPayment(data.revenue)
+                      setCreditPayment(Object.values(data.data.revenue))
                       setTotalExpenses(data.data.totalExpenses)
-                      setDebitPayment(data.data.expenses)
+                      setDebitPayment(Object.values(data.data.expenses))
 
                       setDrugSalesChart(data.data.drugSalesChart)
                       setDrugRevenueChart(data.data.drugRevenueChart)
                       setDrugRemainingChart(data.data.drugRemainingChart)
                       setDrugQuantitySoldChart(data.data.drugQuantitySoldChart)
 
-                      setDrugPnlChart(data.data.drugAreaChat)
-                      setPnlChart(data.data.areaChat)
+                      setDrugPnlChart(data.data.drugPnlAreaChart)
+                      setPnlChart(data.data.pnlAreaChart)
+                      setPayment(data.data.payment)
+
+                      console.log(data.data.pnlAreaChart)
+
+                      setGrossMargin(data.data.grossMargin)
+                      setNetProfit(data.data.netProfit)
+                      setUsers(Object.values(data.data.users))
+
+                      setManager(Object.values(data.data.manager),Object.values(data.data.manager).length)
+                      setAdmins(Object.values(data.data.admin), Object.values(data.data.admin).length)
+                      setSalesPerson(Object.values(data.data.salesPerson), Object.values(data.data.salesPerson)?.length)
+
+
+
 
 
 
@@ -284,6 +335,7 @@ function App() {
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/demo" element={<Demo />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/qrEnrollment/:id" element={<QrPatientRegistration />} />
 
@@ -321,21 +373,23 @@ function App() {
           {/*Manager Dashboard*/}
 
           <Route element={<ManagerLayout/>}>
-              <Route path="/manager" element={<AdminOverview />} />
+              <Route path="/manager" element={<ManagerOverview />} />
               {/*<Route path="/admin" element={<AdminDashboard />} />*/}
-              <Route path="/manager/staff" element={<StaffManagement />} />
-              <Route path="/manager/sales/new" element={<AddDiagnosisReport />} />
+              <Route path="/manager/staff" element={<ManagerStaffManagement />} />
 
               <Route path="/manager/editStaff" element={<StaffEdit />} />
-              <Route path="/manager/drugs" element={<AdminDrugStock />} />
-              <Route path="/manager/sales/new" element={<AddDiagnosisReport />} />
+              <Route path="/manager/drugs" element={<ManagerDrugStock />} />
+              <Route path="/manager/sale/new" element={<SalesDrug />} />
               <Route path="/manager/drugSale" element={<AdminDrugSales />} />
+              <Route path="/manager/editStaff" element={<StaffEdit />} />
+
 
               {/*this is supposed to have the following tables, drugs, batches(natch no),addBatch, expiring Drugs, expired Drugs */}
-              <Route path="/manager/drugBatch" element={<AdminDrugSales />} />
+              <Route path="/manager/drugBatch" element={<ManagerDrugBatch />} />
+              <Route path="/manager/addDrugBatch" element={<ManagerAddDrugBatch />} />
               <Route path="/manager/payment" element={<AdminPayment />} />
               <Route path="/manager/staffEnrollment" element={<StaffRegistration />} />
-              <Route path="/manager/pnl" element={<AdminPnl />} />
+              <Route path="/manager/pnl" element={<ManagerPnl />} />
               <Route path="/manager/departments" element={<AdminDashboard />} />
               <Route path="/manager/reports" element={<AdminDashboard />} />
               <Route path="/manager/config" element={<SettingsPage />} />
@@ -347,19 +401,20 @@ function App() {
           {/*admin Dashboard*/}
 
           <Route element={<AdminLayout/>}>
-              <Route path="/admin" element={<AdminOverview />} />
+              {/*<Route path="/admin" element={<AdminOverview />} />*/}
+              <Route path="/admin" element={<AdminOverviewNew />} />
               {/*<Route path="/admin" element={<AdminDashboard />} />*/}
-              <Route path="/admin/staff" element={<StaffManagement />} />
+              <Route path="/admin/staff" element={<OwnerStaffManagement />} />
               <Route path="/admin/editStaff" element={<StaffEdit />} />
-              <Route path="/admin/drugs" element={<AdminDrugStock />} />
+              <Route path="/admin/drugs" element={<OwnerDrugStock />} />
               <Route path="/admin/sales/new" element={<AddDiagnosisReport />} />
               <Route path="/admin/drugSale" element={<AdminDrugSales />} />
 
               {/*this is supposed to have the following tables, drugs, batches(natch no),addBatch, expiring Drugs, expired Drugs */}
               <Route path="/admin/drugBatch" element={<AdminDrugSales />} />
-              <Route path="/admin/payment" element={<AdminPayment />} />
+              <Route path="/admin/payment" element={<OwnerPayment />} />
               <Route path="/admin/staffEnrollment" element={<StaffRegistration />} />
-              <Route path="/admin/pnl" element={<AdminPnl />} />
+              <Route path="/admin/pnl" element={<OwnerPnl />} />
               <Route path="/admin/departments" element={<AdminDashboard />} />
               <Route path="/admin/reports" element={<AdminDashboard />} />
               <Route path="/admin/config" element={<SettingsPage />} />

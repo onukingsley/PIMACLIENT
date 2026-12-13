@@ -80,6 +80,8 @@ export const getStatusColor = (status) => {
     inwardPatient: 'bg-blue-100 text-blue-700 border-blue-200',
     undone: 'bg-blue-100 text-blue-700 border-blue-200',
     inProgress: 'bg-blue-100 text-blue-700 border-blue-200',
+    almostexpired: 'bg-yellow-100 text-yellow-700 border-yellow-200',
+    expired: 'bg-red-100 text-red-700 border-red-200',
     'pending-approval': 'bg-yellow-100 text-yellow-700 border-yellow-200',
   };
   return statusMap[status.toLowerCase()] || 'bg-gray-100 text-gray-700 border-gray-200';

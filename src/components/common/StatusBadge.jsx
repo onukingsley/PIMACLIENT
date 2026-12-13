@@ -12,7 +12,7 @@ const StatusBadge = ({ status, size = 'sm', className }) => {
               className
           )}
       >
-      {status === 'on-leave' ? 'On Leave' : status === 'out-of-order' ? 'Out of Order' : status === 'pending-approval' ? 'Pending Approval' : status.replace(/-/g, ' ')}
+      {status === 'on-leave' ? 'On Leave' : status === 'out-of-order' ? 'Out of Order' : status === 'pending-approval' ? 'Pending Approval'  : status === 'almostExpired' ? 'Almost Expired' : status.replace(/-/g, ' ')}
     </span>
   );
 };

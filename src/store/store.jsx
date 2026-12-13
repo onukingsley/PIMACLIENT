@@ -706,6 +706,12 @@ export const paymentStore = create((set)=>{
 
              set({availableDrugs:drugsData})
          },
+         groupedDrugBatch : [],
+         setGroupedDrugBatch : (drugsData)=>{
+
+
+             set({groupedDrugBatch:drugsData})
+         },
          addDrugs: ((drug)=>{
              set((state)=>{
                 /* state.drugs.push(drug)*/
@@ -1026,6 +1032,21 @@ export const adminUserManagement = create(
                 pharmasists: [],
                 setPharmasists: (data, totalPharmasists)=>{
                     set({pharmasists: data, totalPharmasists:totalPharmasists})
+                },
+                managers: [],
+                totalManagers: 0,
+                setManager: (data, totalManager)=>{
+                    set({managers: data, totalManagers:totalManager})
+                },
+                salesPerson: [],
+                totalSalesPerson: 0,
+                setSalesPerson: (data, totalSalesPerson)=>{
+                    set({salesPerson: data, totalSalesPerson:totalSalesPerson})
+                },
+                admins: [],
+                totalAdmins: 0,
+                setAdmins: (data, totalAdmins)=>{
+                    set({admins: data, totalAdmins:totalAdmins})
                 },
                 clerks: [],
                 setClerks: (data, totalClerk)=>{

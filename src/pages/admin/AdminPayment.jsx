@@ -112,12 +112,13 @@ const AdminPayment = () => {
     useEffect(()=>{
 
         if (filter === 'revenue'){
-            setFilteredRequests(creditPayments)
+            creditPayments?.length >0 ? setFilteredRequests(creditPayments): setFilteredRequests([])
+
         }else if (filter === 'expenses'){
-            setFilteredRequests(debitPayments)
+            debitPayments?.length >0 ? setFilteredRequests(debitPayments): setFilteredRequests([])
 
         }else if (filter === 'all'){
-            setFilteredRequests(payments)
+            payments.length >0 ? setFilteredRequests(payments): setFilteredRequests([])
         }
 
     },[filter,payments])
@@ -430,7 +431,7 @@ const AdminPayment = () => {
                         <Package className="w-6 h-6 text-blue-600" />
                     </div>
                     <div className={'flex justify-center items-center flex-col'}>
-                        <p className="text-2xl font-bold">{payments.length}</p>
+                        <p className="text-2xl font-bold">{payments?.length}</p>
                         <p className="text-sm text-muted-foreground">No of Payments</p>
                     </div>
                 </Card>
@@ -442,7 +443,7 @@ const AdminPayment = () => {
                         <Package className="w-6 h-6 text-blue-600" />
                     </div>
                     <div className={'flex justify-center items-center flex-col'}>
-                        <p className="text-2xl font-bold">{creditPayments.length}</p>
+                        <p className="text-2xl font-bold">{creditPayments?.length || 0}</p>
                         <p className="text-sm text-muted-foreground">No of Revenue Payments</p>
                     </div>
                 </Card>
@@ -454,7 +455,7 @@ const AdminPayment = () => {
                         <Package className="w-6 h-6 text-blue-600" />
                     </div>
                     <div className={'flex justify-center items-center flex-col'}>
-                        <p className="text-2xl font-bold">{debitPayments.length}</p>
+                        <p className="text-2xl font-bold">{debitPayments?.length}</p>
                         <p className="text-sm text-muted-foreground">No of Expenses</p>
                     </div>
                 </Card>
@@ -596,7 +597,7 @@ const AdminPayment = () => {
                                 </thead>
 
                                 <tbody>
-                                {filteredRequests?.map(request => {
+                                {filteredRequests && filteredRequests?.map(request => {
                                     const statusConfig = getStatusConfig(request.status);
                                     const completion_StatusConfig = getStatusConfig(request.completion_status);
                                     const priorityConfig = getPriorityConfig(request.priority);                                        return (
@@ -619,7 +620,7 @@ const AdminPayment = () => {
                                                     {request.description || 'Unknown'}
                                                 </div>
                                             </td>
-                                           {/* <td className="p-3">{request.payment_type}</td>*/}
+                                            <td className="p-3">{request.payment_type}</td>
                                             <td className="p-3">
                                                 <div className="flex items-center gap-2">
                                                     <User className="w-3 h-3 text-muted-foreground" />
@@ -792,7 +793,7 @@ const AdminPayment = () => {
                             </table>
                         </div>
                         <div className="flex items-center justify-between mt-4 text-sm text-muted-foreground">
-                            <span>Showing {filteredRequests.length} of {displayedRequests.length} requests</span>
+                            <span>Showing {filteredRequests?.length} of {displayedRequests?.length} requests</span>
                             <span>Last updated: {new Date().toLocaleString()}</span>
                         </div>
                     </>

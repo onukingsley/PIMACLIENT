@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Copy, Check, Play, EyeOff, Shield, User, Crown, ExternalLink } from 'lucide-react';
+
 import {
     Package, TrendingUp, BellRing, ShieldCheck, BarChart3, Users,
     Receipt, Boxes, Truck, ArrowRight, CheckCircle2, Star, Quote,
@@ -164,10 +166,13 @@ export default function Home() {
             <NavHeader />
             <HeroSlider />
             <FeaturesSection />
+            <DemoSection/>
             <HowItWorks />
-            <StatsBand />
+
             <Testimonials />
             <PricingPreview />
+            <StatsBand />
+
             <FAQ />
             <GetStartedCTA />
             <Footer />
@@ -505,5 +510,233 @@ function SectionHeading({ eyebrow, title, subtitle }) {
                 <p className="text-base text-muted-foreground leading-relaxed">{subtitle}</p>
             )}
         </div>
+    );
+}
+
+/* ---------------------------------------------------------------
+   DEMO CREDENTIALS DATA
+--------------------------------------------------------------- */
+const DEMO_ACCOUNTS = [
+    {
+        role: 'Sales',
+        username: 'sales_demo',
+        password: 'SalesDemo2025!',
+        icon: User,
+        color: 'bg-sky-500',
+        blurb: 'Ring up sales, print receipts, and view the daily till.',
+    },
+    {
+        role: 'Admin',
+        username: 'admin_demo',
+        password: 'AdminDemo2025!',
+        icon: Shield,
+        color: 'bg-teal-500',
+        blurb: 'Full access: inventory, reports, staff, and settings.',
+    },
+    {
+        role: 'Manager',
+        username: 'manager_demo',
+        password: 'ManagerDemo2025!',
+        icon: Users,
+        color: 'bg-violet-500',
+        blurb: 'Manage branches, approve returns, review performance.',
+    },
+];
+
+/* ---------------------------------------------------------------
+   DEMO SECTION
+--------------------------------------------------------------- */
+export function DemoSection() {
+    return (
+        <section className="py-16 bg-background" id="demo">
+            <div className="container mx-auto px-4">
+                <SectionHeading
+                    eyebrow="Try before you buy"
+                    title="See PIMA in action — no signup required"
+                    subtitle="Launch a fully loaded sandbox with real drugs, real receipts, and real reports. Pick the role you want to explore."
+                />
+
+                <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-stretch">
+                    {/* Left: demo accounts */}
+                    <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        {DEMO_ACCOUNTS.map((acct) => (
+                            <DemoAccountCard key={acct.role} account={acct} />
+                        ))}
+                    </div>
+
+                    {/* Right: launch panel */}
+                    <div className="lg:col-span-2">
+                        <DemoLaunchPanel />
+                    </div>
+                </div>
+
+                {/* Trust strip */}
+                <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-8 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <Check className="w-3.5 h-3.5 text-teal-600" />
+            Sample data preloaded
+          </span>
+                    <span className="inline-flex items-center gap-1.5">
+            <Check className="w-3.5 h-3.5 text-teal-600" />
+            Full feature access
+          </span>
+                    <span className="inline-flex items-center gap-1.5">
+            <Check className="w-3.5 h-3.5 text-teal-600" />
+            No credit card
+          </span>
+                    <span className="inline-flex items-center gap-1.5">
+            <Check className="w-3.5 h-3.5 text-teal-600" />
+            Resets every 24 hours
+          </span>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+/* ---------------------------------------------------------------
+   DEMO ACCOUNT CARD (with copy + reveal password)
+--------------------------------------------------------------- */
+function DemoAccountCard({ account }) {
+    const [showPw, setShowPw] = useState(false);
+    const [copied, setCopied] = useState(null);
+    const Icon = account.icon;
+
+    const copy = async (label, value) => {
+        try {
+            await navigator.clipboard.writeText(value);
+            setCopied(label);
+            setTimeout(() => setCopied(null), 1600);
+        } catch {
+            /* clipboard not available — silently ignore */
+        }
+    };
+
+    return (
+        <Card className="p-5 flex flex-col h-full hover:shadow-lg hover:border-primary/40 transition-all duration-300">
+            <div className="flex items-center gap-3 mb-3">
+                <div className={`w-10 h-10 rounded-lg ${account.color} flex items-center justify-center shadow-sm`}>
+                    <Icon className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                    <div className="text-sm font-bold tracking-tight">{account.role}</div>
+                    <div className="text-[11px] text-muted-foreground">Demo account</div>
+                </div>
+            </div>
+
+            <p className="text-xs text-muted-foreground leading-relaxed mb-4">{account.blurb}</p>
+
+            <div className="space-y-2 mt-auto">
+                {/* Username */}
+                <CredRow
+                    label="Username"
+                    value={account.username}
+                    copied={copied === `${account.role}-user`}
+                    onCopy={() => copy(`${account.role}-user`, account.username)}
+                />
+
+                {/* Password */}
+                <CredRow
+                    label="Password"
+                    value={showPw ? account.password : '••••••••••••'}
+                    copied={copied === `${account.role}-pw`}
+                    onCopy={() => copy(`${account.role}-pw`, account.password)}
+                    extra={
+                        <button
+                            type="button"
+                            onClick={() => setShowPw((s) => !s)}
+                            className="p-1 rounded hover:bg-muted text-muted-foreground"
+                            aria-label={showPw ? 'Hide password' : 'Show password'}
+                        >
+                            {showPw ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        </button>
+                    }
+                />
+            </div>
+        </Card>
+    );
+}
+
+/* ---------------------------------------------------------------
+   CREDENTIAL ROW
+--------------------------------------------------------------- */
+function CredRow({ label, value, onCopy, copied, extra }) {
+    return (
+        <div>
+            <div className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground mb-1">
+                {label}
+            </div>
+            <div className="flex items-center gap-1 bg-muted/60 border rounded-md px-2 py-1.5">
+                <code className="flex-1 text-xs font-mono truncate">{value}</code>
+                {extra}
+                <button
+                    type="button"
+                    onClick={onCopy}
+                    className="p-1 rounded hover:bg-background text-muted-foreground"
+                    aria-label={`Copy ${label}`}
+                >
+                    {copied ? <Check className="w-3.5 h-3.5 text-teal-600" /> : <Copy className="w-3.5 h-3.5" />}
+                </button>
+            </div>
+        </div>
+    );
+}
+
+/* ---------------------------------------------------------------
+   LAUNCH PANEL
+--------------------------------------------------------------- */
+function DemoLaunchPanel() {
+    return (
+        <Card className="p-7 h-full flex flex-col relative overflow-hidden border-0 bg-gradient-to-br from-teal-700 via-teal-600 to-teal-500 text-white">
+            <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+            <div className="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-amber-400/20 blur-2xl pointer-events-none" />
+
+            <div className="relative z-10 flex flex-col h-full">
+        <span className="inline-flex items-center gap-1.5 self-start bg-white/15 border border-white/25 text-xs font-semibold px-3 py-1.5 rounded-full mb-4">
+          <Play className="w-3.5 h-3.5" /> Live sandbox
+        </span>
+
+                <h3 className="text-2xl font-extrabold tracking-tight mb-2 leading-tight">
+                    Open the PIMA demo
+                </h3>
+                <p className="text-sm opacity-90 leading-relaxed mb-5">
+                    Explore every screen with realistic sample data. Switch roles mid-session to see
+                    how PIMA adapts to each team member.
+                </p>
+
+                <ul className="space-y-2 mb-6 text-sm">
+                    <li className="flex items-center gap-2">
+                        <Check className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+                        20 sample drugs + 30 receipts
+                    </li>
+                    <li className="flex items-center gap-2">
+                        <Check className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+                        Prebuilt expiry + profit reports
+                    </li>
+                    <li className="flex items-center gap-2">
+                        <Check className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+                        3 demo branches already linked
+                    </li>
+                </ul>
+
+                <div className="mt-auto flex flex-col gap-2">
+                    <Link
+                        to="/demo"
+                        className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-md bg-white text-teal-700 font-semibold text-sm hover:bg-slate-50 transition-colors"
+                    >
+                        <Play className="w-4 h-4" />
+                        Launch live demo
+                        <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <Link
+                        to="/contact"
+                        className="inline-flex items-center justify-center gap-2 w-full h-10 rounded-md border border-white/40 text-white text-sm font-medium hover:bg-white/10 transition-colors"
+                    >
+                        Book a guided walkthrough
+                        <ExternalLink className="w-3.5 h-3.5" />
+                    </Link>
+                </div>
+            </div>
+        </Card>
     );
 }

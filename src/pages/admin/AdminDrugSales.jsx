@@ -268,8 +268,8 @@ console.log(expensesChart)
             } />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <StatCard title="Drug Sales Revenue" value={parseInt(totalDrugSale).toLocaleString()} change={8.2} changeLabel="vs last month" icon={<TrendingUp className="w-5 h-5" />} color="bg-blue-500" />
-                <StatCard title="Drug Expenses" value={parseInt(totalDrugExpenses).toLocaleString()} change={8.2} changeLabel="vs last month" icon={<TrendingUp className="w-5 h-5" />} color="bg-blue-500" />
+                <StatCard title="Drug Sales Revenue" value={parseInt(totalRevenue).toLocaleString()} change={8.2} changeLabel="vs last month" icon={<TrendingUp className="w-5 h-5" />} color="bg-blue-500" />
+                <StatCard title="Drug Expenses" value={parseInt(totalExpenses).toLocaleString()} change={8.2} changeLabel="vs last month" icon={<TrendingUp className="w-5 h-5" />} color="bg-blue-500" />
                 </div>
 
 
@@ -425,13 +425,14 @@ console.log(expensesChart)
                        <ResponsiveContainer width="100%" height={250}>
                            <BarChart data={drugRemainingChart} layout="vertical">
                                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                               <XAxis type="number" stroke="#94a3b8" fontSize={11}  />
+                               <XAxis dataKey="stock"  stroke="#94a3b8" fontSize={11}  />
                                <YAxis dataKey="name" type="category" stroke="#94a3b8" fontSize={11} width={100} />
                                <Tooltip formatter={(value) => formatCurrency(value)} />
                                <Bar dataKey="stock" fill="#EF4444" radius={[0, 4, 4, 0]} />
                            </BarChart>
                        </ResponsiveContainer>
                    </Card>
+
                    <Card className="p-6">
                        <h3 className="text-lg font-semibold mb-4">Drug Quantity Sold</h3>
                        <ResponsiveContainer width="100%" height={250}>
