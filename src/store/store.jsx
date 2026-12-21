@@ -8,13 +8,22 @@ export const  userStore = create((set)=>{
 
         user: JSON.parse(localStorage.getItem('User')) || null,
         token: localStorage.getItem('Token') || null,
-        setUser: (user,token)=>{
+        isExpired: '',
+
+        setIsExpire: (message)=>{
+           set({
+               isExpired : message
+           })
+        },
+        setUser: (user,token, resp)=>{
             set(()=>{
                 localStorage.setItem('User',JSON.stringify(user))
                 localStorage.setItem('Token',token)
 
+
                 return {
-                    user : user
+                    user : user,
+                    isExpired: resp
                 }
             })
         },
@@ -40,6 +49,13 @@ export const  userStore = create((set)=>{
                 }
             })
 
+        },
+
+
+
+        pharmacy: null,
+        setPharmacy: (pharmacy)=>{
+            set({pharmacy: pharmacy})
         },
 
         doctor: null,

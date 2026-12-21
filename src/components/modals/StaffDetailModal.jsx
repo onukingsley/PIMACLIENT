@@ -476,7 +476,7 @@ const StaffDetailModal = ({ open, onOpenChange, staffId, staffData }) => {
                             </div>
 
                             {/* Attendance Summary */}
-                            <Card className="p-4">
+                            {/*<Card className="p-4">
                                 <h4 className="font-medium mb-3 flex items-center gap-2">
                                     <CalendarDays className="w-4 h-4" />
                                     Attendance Summary (This Month)
@@ -498,6 +498,31 @@ const StaffDetailModal = ({ open, onOpenChange, staffId, staffData }) => {
                                         <p className="text-2xl font-bold text-blue-600">{staff.attendance?.total_days || 0}</p>
                                         <p className="text-xs text-muted-foreground">Total Days</p>
                                     </div>
+                                </div>
+                            </Card>*/}
+
+                            <Card className="p-4">
+                                <h4 className="font-medium mb-3 flex items-center gap-2">
+                                    <CalendarDays className="w-4 h-4" />
+                                    Branch Summary
+                                </h4>
+                                <div className="grid grid-cols-3 gap-4">
+                                    <div className="text-center">
+                                        <p className="text-2xl font-bold text-green-600">{staff.branch?.branch_name || 0}</p>
+                                        <p className="text-xs text-muted-foreground">Branch Name</p>
+                                    </div>
+                                    <div className="text-center">
+                                        <p className="text-xl font-bold text-red-600">{staff.branch?.address || "N/A"}</p>
+                                        <p className="text-xs text-muted-foreground">Address</p>
+                                    </div>
+                                    <div className="text-center">
+                                        <p className="text-2xl font-bold text-yellow-600">{staff.branch?.phone_no || 0}</p>
+                                        <p className="text-xs text-muted-foreground">Branch Tel. No</p>
+                                    </div>
+                                    {/*<div className="text-center">
+                                        <p className="text-2xl font-bold text-blue-600">{staff.attendance?.total_days || 0}</p>
+                                        <p className="text-xs text-muted-foreground">Total Days</p>
+                                    </div>*/}
                                 </div>
                             </Card>
                         </TabsContent>

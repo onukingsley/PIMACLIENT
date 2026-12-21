@@ -1,3 +1,4 @@
+
 import React, {useEffect, useState} from 'react';
 import { useStaff } from '@/hooks/useData';
 import {useNavigate} from 'react-router-dom'
@@ -26,13 +27,14 @@ const OwnerStaffManagement = () => {
 
     useEffect(()=>{
         if(searchQuery){
-            const filter =  staffs.filter((items)=> {
+            const filter =  users.filter((items)=> {
                 return items.regID.toLowerCase().includes(searchQuery.toLowerCase()) || items.name.toLowerCase().includes(searchQuery.toLowerCase())
             })
+            console.log(users)
             setFilteredStaff(filter)
         }else {setFilteredStaff(users)}
 
-    },[searchQuery,staffs])
+    },[searchQuery,users])
     /*  const filteredStaff = (staffList)=>{
           if(searchQuery){
               return staffList.filter((items)=>items.regID.toLowerCase().includes(searchQuery.toLowerCase()))

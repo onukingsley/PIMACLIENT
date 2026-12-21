@@ -157,6 +157,7 @@ const OwnerPayment = () => {
 
                 setDrugPnlChart(data.data.drugPnlAreaChart)
                 setPnlChart(data.data.pnlAreaChart)
+                setPayment(data.data.payment)
 
                 console.log(data.data.pnlAreaChart)
 
@@ -223,6 +224,8 @@ const OwnerPayment = () => {
 
                 setDrugPnlChart(data.data.drugPnlAreaChart)
                 setPnlChart(data.data.pnlAreaChart)
+                setPayment(data.data.payment)
+
 
                 console.log(data.data.pnlAreaChart)
 
@@ -263,10 +266,10 @@ const OwnerPayment = () => {
 
     // Fetch requests
     useEffect(() => {
-        fetchRequests();
+      //
     }, []);
 
-    const fetchRequests = () => {
+   /* const fetchRequests = () => {
         setIsLoading(true);
         axiosClient.get('/api/drug-requests')
             .then(({ data }) => {
@@ -278,7 +281,7 @@ const OwnerPayment = () => {
                 toast.error('Failed to load drug requests');
                 setIsLoading(false);
             });
-    };
+    };*/
 
     // Filter requests
     let displayedRequests = payments
@@ -297,6 +300,7 @@ const OwnerPayment = () => {
         }else if (filter === 'all'){
             payments.length >0 ? setFilteredRequests(payments): setFilteredRequests([])
         }
+        setIsLoading(false)
 
     },[filter,payments])
 
@@ -418,7 +422,6 @@ const OwnerPayment = () => {
                     setShowAddDialog(false);
                     alert(data.message)
                     resetForm();
-                    fetchRequests();
                 })
                 .catch(e=>alert(e))
 
@@ -557,7 +560,6 @@ const OwnerPayment = () => {
         try {
             await axiosClient.put(`/api/drug-requests/${requestId}/status`, { status });
             toast.success(`Request ${status} successfully`);
-            fetchRequests();
             setShowDetailDialog(false);
         } catch (error) {
             console.error('Error updating status:', error);
@@ -613,7 +615,7 @@ const OwnerPayment = () => {
                                 </div>
                             )}
                         </div>
-                        <Button variant="outline" size="sm" onClick={fetchRequests}>
+                        <Button variant="outline" size="sm" onClick={handleClear}>
                             <RefreshCw className="w-4 h-4 mr-1" />
                             Refresh
                         </Button>

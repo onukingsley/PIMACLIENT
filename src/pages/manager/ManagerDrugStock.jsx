@@ -342,7 +342,7 @@ const ManagerDrugStock = () => {
                                     <td className="p-3">{drug?.quantity} units</td>
                                     <td className="p-3">{drug?.amount ? drug.amount.toLocaleString() : 0}</td>
                                     <td className="p-3">{formatDate(drug.expiry_date_range)}</td>
-                                    <td className="p-3"><span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium border ${status.color}`}>{drug.status}</span></td>
+                                    <td className="p-3"><span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium border ${status?.color}`}>{drug?.status}</span></td>
                                     {(drug.status == 'pending' )&& (
                                         <td className="p-3">
                                             <Button
@@ -350,7 +350,7 @@ const ManagerDrugStock = () => {
                                                 size="sm"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
-                                                    setSelectedRequest(drug);
+                                         equest(drug);
                                                    // setShowRestockDialog(true)
                                                     setShowApprovalDialog(true)
                                                     setFormData(drug)

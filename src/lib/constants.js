@@ -1,6 +1,8 @@
 
 export const ROLE_LABELS = {
   admin: 'Administrator',
+  sales: 'Sales',
+  manager: 'Manager',
   clerk: 'Clerk',
   doctor: 'Doctor',
   lab: 'Lab Attendant',
@@ -10,6 +12,8 @@ export const ROLE_LABELS = {
   secretary: 'Secretary',
   patient: 'Patient',
 };
+
+
 
 export const ROLE_COLORS = {
   admin: '#7c3aed',
@@ -116,13 +120,19 @@ export const LEAVE_TYPES = [
   { value: 'compassionate', label: 'Compassionate Leave' },
   { value: 'other', label: 'Other' },
 ];
-export const USER_ROLE = [
+export const USER_ROLES = [
   { value: 'doctor', label: 'Doctor' },
   { value: 'nurse', label: 'Nurse' },
   { value: 'accountant', label: 'Accountant' },
   { value: 'pharmasist', label: 'Pharmasist' },
   { value: 'labScientist', label: 'Lab Scientist' },
   { value: 'clerk', label: 'Clerk' },
+];
+export const USER_ROLE = [
+  { value: 'sales', label: 'Sales' },
+  { value: 'manager', label: 'Manager' },
+  { value: 'admin', label: 'Admin' },
+
 ];
 
 export const PAYMENT_METHODS = [

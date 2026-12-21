@@ -309,7 +309,7 @@ const SalesDrug = () => {
         axiosClient.post('/salesDrug', diagnosisData)
             .then(({data})=>{
                 console.log(data)
-                alert(data.message)
+                toast.success(data.message)
                 setPrescriptions([])
                 setPrescriptionsView([])
                 setTotalAmount(0)
@@ -319,13 +319,13 @@ const SalesDrug = () => {
                 setopenDialog(false)
 
             }).catch(e=> {
-                alert('Drug is out of Stock or low stock')
             setPrescriptions([])
             setPrescriptionsView([])
             setTotalAmount(0)
             setSelectedAmount(0)
             setSelectedDrugBatch([])
             setopenDialog(false)
+            toast.error(e.message())
 
             console.log(e)
         })

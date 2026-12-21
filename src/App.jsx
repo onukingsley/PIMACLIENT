@@ -120,6 +120,9 @@ import OwnerPnl from "./pages/owner/OwnerPnl.jsx";
 import OwnerStaffManagement from "./pages/owner/OwnerstaffManagement.jsx";
 import OwnerDrugStock from "./pages/owner/OwnerDrugStock.jsx";
 import OwnerPayment from "./pages/owner/OwnerPayment.jsx";
+import OwnerPharmacy from "./pages/owner/OwnerPharmacy.jsx";
+import OwnerStaffEnrollment from "./pages/owner/OwnerStaffEnrollment.jsx";
+import AddBranch from "./pages/owner/OwnerAddBranch.jsx";
 
 function RoleRedirect() {
   const { isAuthenticated, user } = userStore();
@@ -132,7 +135,7 @@ function PaymentCollection() {
 }
 
 function App() {
-  const { user,setDoctor,doctor,setNurse,setClerk,setAccountant,setLabScientist,setPharmasist } = userStore();
+  const { user,setPharmacy } = userStore();
   const {setLabStock,setLabRestockRequest,setLabTest,setLabLowStock,setLabPendingStock,setMyLabRestockRequest,setPendingLabRestockRequest,setAllLabTest,setLabOutOfStock} = labStore()
   const {setReport} = UnitReportStore()
   const {setUsers,setPatient,setStaff,setDailyPatient,setTotalPatient,setnoOfStaff,setApprovedAndPendingStockRequest,setTotalPaidAndUnpaidConsultation,setTotalPaidAndUnpaidDrugSale,setTotalPaidAndUnpaidLabTest,setPendingAndApprovedDrugStock,setApprovedAndPendingLabStockRequest,setApprovedAndPendingLabStock, setPatients,setLabScientists,setClerks,setAccountants,setDoctors,setNurses,setPharmasists,setSalesPerson,setManager,setAdmins} = adminUserManagement()
@@ -245,6 +248,7 @@ function App() {
                       setManager(Object.values(data.data.manager),Object.values(data.data.manager).length)
                       setAdmins(Object.values(data.data.admin), Object.values(data.data.admin).length)
                       setSalesPerson(Object.values(data.data.salesPerson), Object.values(data.data.salesPerson)?.length)
+                      setPharmacy(data.data.pharmacy)
 
 
 
@@ -409,11 +413,16 @@ function App() {
               <Route path="/admin/drugs" element={<OwnerDrugStock />} />
               <Route path="/admin/sales/new" element={<AddDiagnosisReport />} />
               <Route path="/admin/drugSale" element={<AdminDrugSales />} />
+              <Route path="/admin/addDrugBatch" element={<ManagerAddDrugBatch />} />
+              <Route path="/admin/sale/new" element={<SalesDrug />} />
+              <Route path="/admin/pharmacy" element={<OwnerPharmacy />} />
+              <Route path="/admin/addBranch" element={<AddBranch />} />
+
 
               {/*this is supposed to have the following tables, drugs, batches(natch no),addBatch, expiring Drugs, expired Drugs */}
-              <Route path="/admin/drugBatch" element={<AdminDrugSales />} />
+              <Route path="/admin/drugBatch" element={<ManagerDrugBatch />} />
               <Route path="/admin/payment" element={<OwnerPayment />} />
-              <Route path="/admin/staffEnrollment" element={<StaffRegistration />} />
+              <Route path="/admin/staffEnrollment" element={<OwnerStaffEnrollment />} />
               <Route path="/admin/pnl" element={<OwnerPnl />} />
               <Route path="/admin/departments" element={<AdminDashboard />} />
               <Route path="/admin/reports" element={<AdminDashboard />} />

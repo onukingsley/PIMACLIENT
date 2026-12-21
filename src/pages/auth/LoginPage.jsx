@@ -52,7 +52,7 @@ const LoginPage = () => {
     axiosClient.post('/login',payload)
         .then(({data})=>{
           if (data.message == 'Login Successful'){
-            setUser(data.user, data.token)
+            setUser(data.user, data.token, data.isExpired)
 
             navigate(`/${data.user.user_role}`);
           }else {

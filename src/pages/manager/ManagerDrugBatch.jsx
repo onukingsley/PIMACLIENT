@@ -143,7 +143,7 @@ const ManagerDrugStock = () => {
             const payload = {
                 'status' : 'approved',
                 'amount' : formData.amount,
-                'title' : formData.title ?? `Drug Approval for ${selectedRequest.name}`,
+                'title' : formData.title ?? `Drug Approval for ${selectedRequest?.name}`,
                 'description' : formData.description,
                 'drug_id' : selectedRequest.id,
                 'quantity' : formData.quantity,
@@ -647,10 +647,10 @@ const ManagerDrugStock = () => {
                                             <div>
                                                 <p className="text-xs text-muted-foreground">Drug Name</p>
                                                 <p className="font-semibold text-lg">
-                                                    {selectedRequest.name ?? selectedRequest?.drug.name ?? 'N/A'}
+                                                    {selectedRequest?.name ?? selectedRequest?.drug?.name ?? 'N/A'}
                                                 </p>
                                                 <p className="text-sm text-muted-foreground">
-                                                    {selectedRequest.generic ?? selectedRequest?.drug.generic ??'N/A'}
+                                                    {selectedRequest?.generic ?? selectedRequest?.drug?.generic ??'N/A'}
                                                 </p>
                                             </div>
                                             <div className="text-right">
@@ -689,7 +689,7 @@ const ManagerDrugStock = () => {
                                             <MessageSquare className="w-4 h-4" />
                                             Description
                                         </p>
-                                        <p className="text-sm mt-1">{selectedRequest.description ?? selectedRequest.drug.description}</p>
+                                        <p className="text-sm mt-1">{selectedRequest?.description ?? selectedRequest?.drug?.description}</p>
                                     </Card>
 
 
@@ -699,7 +699,7 @@ const ManagerDrugStock = () => {
                                                 <FileText className="w-4 h-4" />
                                                 Additional Notes
                                             </p>
-                                            <p className="text-sm mt-1">{selectedRequest.notes}</p>
+                                            <p className="text-sm mt-1">{selectedRequest?.notes}</p>
                                         </Card>
                                     )}
 
@@ -714,7 +714,7 @@ const ManagerDrugStock = () => {
                                                 <div className="flex-1">
                                                     <p className="text-sm font-medium">Request Created</p>
                                                     <p className="text-xs text-muted-foreground">
-                                                        {formatDate(selectedRequest.created_at)}
+                                                        {formatDate(selectedRequest?.created_at)}
                                                     </p>
                                                 </div>
                                             </div>
@@ -794,7 +794,7 @@ const ManagerDrugStock = () => {
                                     <div>
                                         <DialogTitle className="flex items-center gap-2">
                                             <Package className="w-5 h-5 text-primary" />
-                                            {selectedRequest.name} Details
+                                            {selectedRequest?.name} Details
                                         </DialogTitle>
                                         <DialogDescription>
                                             Request #{selectedRequest.id} • {formatDate(selectedRequest.created_at)}
@@ -817,10 +817,10 @@ const ManagerDrugStock = () => {
                                             <div>
                                                 <p className="text-xs text-muted-foreground">Drug Name</p>
                                                 <p className="font-semibold text-lg">
-                                                    {selectedRequest.name ?? selectedRequest.drug.name ?? 'N/A'}
+                                                    {selectedRequest?.name ?? selectedRequest?.drug?.name ?? 'N/A'}
                                                 </p>
                                                 <p className="text-sm text-muted-foreground">
-                                                    {selectedRequest.generic ?? selectedRequest.drug.generic ??'N/A'}
+                                                    {selectedRequest?.generic ?? selectedRequest?.drug?.generic ??'N/A'}
                                                 </p>
                                             </div>
                                             <div className="text-right">
@@ -829,7 +829,7 @@ const ManagerDrugStock = () => {
                               {selectedRequest.quantity}
                             </p>*/}
                                                 <p className="text-xs text-muted-foreground">
-                                                    Requested Stock: {selectedRequest.quantity || 'N/A'}
+                                                    Requested Stock: {selectedRequest?.quantity || 'N/A'}
                                                 </p>
                                             </div>
                                         </div>
@@ -860,7 +860,7 @@ const ManagerDrugStock = () => {
                                             <NotebookPen className="w-4 h-4" />
                                             Drug Description
                                         </p>
-                                        <p className="text-sm mt-1">{selectedRequest.description ?? selectedRequest.drug.description}</p>
+                                        <p className="text-sm mt-1">{selectedRequest?.description ?? selectedRequest?.drug?.description}</p>
                                     </Card>
 
 
@@ -963,7 +963,7 @@ const ManagerDrugStock = () => {
                                     <div>
                                         <DialogTitle className="flex items-center gap-2">
                                             <Package className="w-5 h-5 text-primary" />
-                                            {selectedRequest.name} Details
+                                            {selectedRequest?.name} Details
                                         </DialogTitle>
                                         <DialogDescription>
                                             Request #{selectedRequest.id} • {formatDate(selectedRequest.created_at)}
@@ -986,10 +986,10 @@ const ManagerDrugStock = () => {
                                             <div>
                                                 <p className="text-xs text-muted-foreground">Drug Name</p>
                                                 <p className="font-semibold text-lg">
-                                                    {selectedRequest.name ?? selectedRequest.drug.name ?? 'N/A'}
+                                                    {selectedRequest?.name ?? selectedRequest?.drug?.name ?? 'N/A'}
                                                 </p>
                                                 <p className="text-sm text-muted-foreground">
-                                                    {selectedRequest.generic ?? selectedRequest.drug.generic ??'N/A'}
+                                                    {selectedRequest?.generic ?? selectedRequest?.drug?.generic ??'N/A'}
                                                 </p>
                                             </div>
                                             <div className="text-right">
@@ -1032,7 +1032,7 @@ const ManagerDrugStock = () => {
                                             <NotebookPen className="w-4 h-4" />
                                             Drug Description
                                         </p>
-                                        <p className="text-sm mt-1">{selectedRequest.description ?? selectedRequest.drug.description}</p>
+                                        <p className="text-sm mt-1">{selectedRequest?.description ?? selectedRequest?.drug?.description}</p>
                                     </Card>
 
 
@@ -1119,10 +1119,10 @@ const ManagerDrugStock = () => {
                                     <div>
                                         <DialogTitle className="flex items-center gap-2">
                                             <Package className="w-5 h-5 text-primary" />
-                                            {selectedRequest.name} Details
+                                            {selectedRequest?.name} Details
                                         </DialogTitle>
                                         <DialogDescription>
-                                            Request #{selectedRequest.id} • {formatDate(selectedRequest.created_at)}
+                                            Request #{selectedRequest?.id} • {formatDate(selectedRequest?.created_at)}
                                         </DialogDescription>
                                     </div>
                                     {/* <Badge className={`text-xs ${getStatusConfig(selectedRequest.status).color}`}>
@@ -1168,7 +1168,7 @@ const ManagerDrugStock = () => {
                               {selectedRequest.quantity}
                             </p>*/}
                                                 <p className="text-xs text-muted-foreground">
-                                                    Requested Stock: {selectedRequest.quantity || 'N/A'}
+                                                    Requested Stock: {selectedRequest?.quantity || 'N/A'}
                                                 </p>
                                             </div>
                                         </div>

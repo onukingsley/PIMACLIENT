@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
 import Sidebar from './Sidebar';
@@ -11,26 +11,65 @@ import {
 } from '@/components/ui/sheet';
 import { Menu } from 'lucide-react';
 import { Outlet } from 'react-router-dom';
+import {AlertDialog, AlertDialogTitle} from "../ui/alert-dialog.js";
+import {toast, Toaster} from "sonner";
+import {userStore} from "../../store/store.jsx";
 
 
 
 const AdminLayout = () => {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [openDialog, setOpenDialog] = useState(false);
+
+    const {isExpired,setIsExpire} = userStore()
+
+
+    useEffect(()=>{
+        if (isExpired){
+            showToast('Login',isExpired)
+        }
+
+
+        setTimeout(()=>{
+            setIsExpire('')
+        },8000)
+    },[isExpired])
+
+    const showToast = (title,message,) => {
+        /*toast.success(message, {
+            duration: 2000,
+        })*/
+        if (message == 'Login Successful'){
+            toast.success(title, {
+                description: message,
+                duration: 10000,
+            })
+        }else {
+            toast.error('Warning', {
+                description: message,
+                duration: 10000,
+            })
+        }
+
+    }
 
     const navLink = [
         { label: 'Dashboard', path: '/admin', icon: 'LayoutDashboard', roles: ['admin'] },
         { label: 'PnL', path: '/admin/pnl', icon: 'LayoutDashboard', roles: ['admin'] },
-        { label: 'Staff', path: '/admin/staff', icon: 'Users', roles: ['admin'] },
-        { label: 'Patients', path: '/admin/patient', icon: 'Users', roles: ['admin'] },
+        { label: 'Staffs', path: '/admin/staff', icon: 'Users', roles: ['admin'] },
         { label: 'Drugs', path: '/admin/drugs', icon: 'Users', roles: ['admin'] },
-        { label: 'Lab Equipments', path: '/admin/labStock', icon: 'Users', roles: ['admin'] },
+        { label: 'Dispense', path: '/admin/sale/new', icon: 'Users', roles: ['admin'] },
+        { label: 'Pharamacy', path: '/admin/pharmacy', icon: 'Drug', roles: ['admin'] },
+
+
         { label: 'Payments', path: '/admin/payment', icon: 'Users', roles: ['admin'] },
-        { label: 'Rates', path: '/admin/rates', icon: 'Users', roles: ['admin'] },
+        { label: 'DrugBatch', path: '/admin/drugBatch', icon: 'Users', roles: ['admin'] },
         { label: 'Drug Sales', path: '/admin/drugSale', icon: 'Users', roles: ['admin'] },
-        { label: 'Lab Test', path: '/admin/labTest', icon: 'Users', roles: ['admin'] },
        /* { label: 'Departments', path: '/admin/departments', icon: 'Building2', roles: ['admin'] },
         { label: 'Reports', path: '/admin/reports', icon: 'BarChart3', roles: ['admin'] },
+        { label: 'Patients', path: '/admin/patient', icon: 'Users', roles: ['admin'] },
+        { label: 'Lab Equipments', path: '/admin/labStock', icon: 'Users', roles: ['admin'] },
         { label: 'Configuration', path: '/admin/config', icon: 'Settings2', roles: ['admin'] },
         { label: 'Patient Registration', path: '/clerk/registration', icon: 'UserPlus', roles: ['clerk'] },
         { label: 'Diagnosis', path: '/doctor/diagnosis', icon: 'Stethoscope', roles: ['doctor'] },
@@ -80,6 +119,8 @@ const AdminLayout = () => {
                 <TopBar onMenuClick={() => setMobileOpen(true)} />
                 <main className="flex-1 p-4 lg:p-6 overflow-auto">
                     <div className="max-w-7xl mx-auto animate-fade-in">
+
+                        <Toaster position={'top-right'}/>
                         <Outlet/>
                     </div>
                 </main>

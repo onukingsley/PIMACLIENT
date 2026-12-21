@@ -59,8 +59,8 @@ const TopBar= ({ onMenuClick }) => {
 
         {/* Breadcrumb placeholder - shows current page */}
         <div className="hidden md:flex items-center text-sm text-muted-foreground">
-          <span>Hospitalise</span>
-          <span className="mx-2">/</span>
+          {/*<span>Hospitalise- </span>*/}
+          <span className="mx-2 font-bold text-black text-xl"> {user?.branch.branch_name}</span>
           <span className="text-foreground font-medium capitalize">{ROLE_LABELS[user.user_role]}</span>
         </div>
       </div>
